@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nuestro Adviento</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Outfit:wght@300;400;600&family=Caveat:wght@500;700&display=swap">
+<style>
+/* Layout: una caja de madera nocturna con 24 puertas barajadas; la 24 es doble. Look único, nocturno, a propósito. */
+:root {
+  --night: #0f1d24;
+  --night-2: #16303a;
+  --door: #e9c98f;
+  --door-edge: #b88a4a;
+  --ink: #3b2414;
+  --ribbon: #b3263a;
+  --glow: #ffd98a;
+  --snow: #f4f7f8;
+  --muted: #9fb7bf;
+  --display: "Young Serif", Georgia, serif;
+  --body: "Outfit", system-ui, sans-serif;
+  --hand: "Caveat", "Segoe Print", cursive;
+  color-scheme: dark;
+}
+html, body { min-height: 100%; }
+body {
+  background: radial-gradient(120% 80% at 50% 0%, var(--night-2), var(--night) 70%) fixed, var(--night);
+  color: var(--snow);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2rem 3rem;
+  overflow-x: hidden;
+}
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+main { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; display: grid; gap: 1.75rem; }
+header { text-align: center; display: grid; gap: .35rem; }
+.eyebrow { font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 8vw, 3.4rem); line-height: 1.05; margin: 0; text-wrap: balance; }
+h1 .para { font-family: var(--hand); color: var(--glow); font-size: .8em; display: block; }
+.sub { color: var(--muted); margin: 0; }
+
+.box {
+  background: linear-gradient(160deg, #5a3a22, #3e2716);
+  border-radius: 14px;
+  padding: clamp(10px, 2.5vw, 18px);
+  box-shadow: 0 20px 50px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.06);
+  position: relative;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(6px, 1.8vw, 12px);
+}
+.door {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  perspective: 600px;
+  font: inherit;
+}
+.door.big { grid-column: span 2; aspect-ratio: auto; }
+.door .inside {
+  position: absolute; inset: 0;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 45%, #fff3d6, var(--glow) 60%, #e0a845);
+  display: grid; place-items: center;
+  font-size: clamp(1.2rem, 5vw, 1.8rem);
+  box-shadow: inset 0 0 12px rgba(120,60,0,.35);
+}
+.door .leaf {
+  position: absolute; inset: 0;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(95deg, rgba(120,70,20,.07) 0 3px, transparent 3px 9px),
+    var(--door);
+  box-shadow: inset 0 0 0 2px var(--door-edge), 0 3px 0 rgba(0,0,0,.25);
+  color: var(--ink);
+  display: grid; place-items: center;
+  transform-origin: left center;
+  transition: transform .9s cubic-bezier(.3,1.3,.5,1), box-shadow .2s;
+  backface-visibility: hidden;
+}
+.door .num { font-family: var(--display); font-size: clamp(1.15rem, 5vw, 2rem); line-height: 1; }
+.door.big .num { font-size: clamp(1.6rem, 7vw, 2.8rem); }
+.door .knob { position: absolute; right: 12%; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--door-edge); }
+.door.big .leaf::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(var(--ribbon), var(--ribbon)) center/14% 100% no-repeat,
+              linear-gradient(var(--ribbon), var(--ribbon)) center/100% 16% no-repeat;
+  border-radius: 8px; opacity: .85; pointer-events: none;
+}
+.door.big .num { position: relative; z-index: 1; background: var(--door); padding: .15em .35em; border-radius: 6px; }
+.door.locked .leaf { filter: saturate(.55) brightness(.82); }
+.door.locked .leaf::before { content: "🔒"; position: absolute; top: 6%; right: 8%; font-size: .7rem; opacity: .55; }
+.door.today .leaf { box-shadow: inset 0 0 0 2px var(--door-edge), 0 0 0 3px var(--glow), 0 0 22px var(--glow); animation: pulse 2.2s ease-in-out infinite; }
+.door.opened .leaf { transform: rotateY(-105deg); box-shadow: none; }
+.door:focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; border-radius: 8px; }
+.door.shake .leaf { animation: shake .45s; }
+@keyframes pulse { 50% { box-shadow: inset 0 0 0 2px var(--door-edge), 0 0 0 3px var(--glow), 0 0 6px var(--glow); } }
+@keyframes shake { 20%,60% { transform: translateX(-4px); } 40%,80% { transform: translateX(4px); } }
+
+.hint { text-align: center; color: var(--muted); font-size: .92rem; margin: 0; min-height: 1.5em; }
+.hint strong { color: var(--glow); font-weight: 600; }
+
+dialog {
+  border: 0; padding: 0; background: transparent; color: var(--ink);
+  width: min(92vw, 440px); max-width: 100%;
+}
+dialog::backdrop { background: rgba(5,12,16,.72); backdrop-filter: blur(3px); }
+.card {
+  background: #fbf3e3;
+  border-radius: 12px;
+  padding: 1.75rem 1.5rem 1.25rem;
+  display: grid; gap: .9rem;
+  box-shadow: 0 30px 60px rgba(0,0,0,.5);
+  position: relative;
+  border-top: 10px solid var(--ribbon);
+}
+.card .date { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: #8a6a4a; }
+.card h2 { font-family: var(--display); font-weight: 400; margin: 0; font-size: 1.6rem; line-height: 1.15; text-wrap: balance; }
+.card p { margin: 0; font-size: 1.05rem; }
+.vale {
+  font-family: var(--hand); font-size: 1.45rem; line-height: 1.2;
+  border: 2px dashed var(--door-edge); border-radius: 8px;
+  padding: .6rem .8rem; background: #fff8ea; color: #6a3a1a;
+}
+.vale small { display: block; font-family: var(--body); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: #8a6a4a; }
+.card button {
+  justify-self: end; border: 0; border-radius: 999px; padding: .55rem 1.2rem;
+  background: var(--ribbon); color: #fff; font: 600 .95rem var(--body); cursor: pointer;
+}
+.card button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+footer { text-align: center; font-family: var(--hand); font-size: 1.35rem; color: var(--glow); }
+
+@media (prefers-reduced-motion: reduce) {
+  .door .leaf { transition: none; }
+  .door.today .leaf, .door.shake .leaf { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <span class="eyebrow">Diciembre · 24 puertas</span>
+    <h1><span class="para">para ti,</span><span id="nombre">mi amor</span></h1>
+    <p class="sub">Una puerta por día hasta Nochebuena. Ninguna se abre antes de tiempo.</p>
+  </header>
+
+  <div class="box"><div class="grid" id="grid"></div></div>
+  <p class="hint" id="hint" aria-live="polite"></p>
+  <footer>Te quiero un montón ♥</footer>
+</main>
+
+<dialog id="modal" aria-labelledby="m-title">
+  <div class="card">
+    <span class="date" id="m-date"></span>
+    <h2 id="m-title"></h2>
+    <p id="m-text"></p>
+    <div class="vale" id="m-vale"><small>Vale por</small><span id="m-vale-text"></span></div>
+    <button type="button" id="m-close">Cerrar</button>
+  </div>
+</dialog>
+
+<script>
+/* ====== PERSONALIZA AQUÍ ====== */
+const NOMBRE = "Astrid";
+const AÑO = 2026;
+// Cada día: título, mensaje y un "vale" (algo que le regalas ese día).
+// Entre semana: cosas para la llamada de la noche. Sábados y domingos (5-6, 12-13, 19-20): planes juntos en casa.
+const DIAS = {
+  1:  { t: "Empezamos", m: "Hoy arranca la cuenta regresiva: 24 puertas hasta Nochebuena. Unas son para nuestras llamadas de la noche y otras para los fines de semana.", v: "que esta noche te cuente por qué te elegí" },
+  2:  { t: "Nuestras llamadas", m: "Mi parte favorita del día es cuando hablamos en la noche. Lo demás es esperar a que llegue esa hora.", v: "una llamada sin apuro, y tú cuelgas primero" },
+  3:  { t: "Algo rico", m: "Hoy te toca consentirte. Cómprate eso que se te antoja, que va por mi cuenta.", v: "algo rico que yo invito" },
+  4:  { t: "Ya casi es sábado", m: "Mañana nos vemos. Llevo toda la semana contando los días.", v: "un abrazo largo apenas te vea" },
+  5:  { t: "Nuestro sábado", m: "No hace falta salir a ningún lado. Con una cobija, una película y tú tengo el plan perfecto.", v: "una tarde de películas, tú eliges (sin quejarme)" },
+  6:  { t: "Desayuno", m: "Hoy no te levantes temprano. Del desayuno me encargo yo.", v: "un desayuno hecho por mí" },
+  7:  { t: "Velitas", m: "Hoy es noche de velitas. Prende una donde estés y pide un deseo, que yo prendo otra aquí y pido lo mismo.", v: "un deseo que te ayudo a cumplir" },
+  8:  { t: "Playlist", m: "Te armé una lista de canciones que me recuerdan a ti. Escúchala cuando me extrañes.", v: "una playlist hecha solo para ti" },
+  9:  { t: "Buenos días", m: "Mañana al despertar vas a tener una nota de voz mía. Escúchala antes de hacer cualquier otra cosa.", v: "una nota de voz de buenos días" },
+  10: { t: "Lo que admiro", m: "Admiro lo fuerte que eres, aunque a veces no te des cuenta.", v: "que esta noche te diga cinco cosas que admiro de ti" },
+  11: { t: "Cine a distancia", m: "Esta noche vemos la misma película al mismo tiempo, cada uno en su casa y en llamada, comentando todo.", v: "una noche de película a distancia, con cotufas" },
+  12: { t: "Mitad del camino", m: "Ya vamos por la mitad, y justo hoy nos toca vernos. Lo mejor de diciembre hasta ahora has sido tú.", v: "una noche de gaitas y baile en la sala" },
+  13: { t: "Domingo tranquilo", m: "Hoy toca descansar. Tú te acuestas y yo me encargo de consentirte.", v: "un masaje de 20 minutos" },
+  14: { t: "Carta", m: "Esta semana te doy una carta escrita a mano. De las de verdad, con mi letra fea y todo.", v: "una carta de amor escrita a mano" },
+  15: { t: "Antojo", m: "¿Pan de jamón? ¿Un dulce? ¿Algo salado? Dime qué se te antoja hoy y es tuyo.", v: "tu antojo de hoy, yo invito" },
+  16: { t: "Lo que viene", m: "Me emociona todo lo que nos falta por vivir juntos. Tengo una lista larga.", v: "que esta noche planeemos juntos el año que viene" },
+  17: { t: "Preguntas", m: "Esta noche jugamos a las preguntas: cosas que todavía no sabemos el uno del otro. Nada de hacer trampa.", v: "una noche de preguntas por llamada" },
+  18: { t: "Tú eliges", m: "Este fin de semana mandas tú. Lo que digas, se hace.", v: "un sí a lo que pidas (dentro de lo razonable 😅)" },
+  19: { t: "Hallacas", m: "Hoy nos ensuciamos las manos haciendo hallacas. Tú amarras, yo pongo el guiso.", v: "un día de hallacas juntos" },
+  20: { t: "Abrigaditos", m: "Cobija, chocolate caliente y una película navideña de esas malas pero buenas.", v: "una tarde de cobija y chocolate" },
+  21: { t: "Cinco razones", m: "Te quiero por tu risa, tu terquedad, tu forma de cuidarme, tus ojos y porque sí.", v: "una razón nueva cada noche, cuando hablemos" },
+  22: { t: "Recuerdo", m: "¿Te acuerdas de la primera vez que hablamos? Yo me acuerdo de todo.", v: "que esta noche me cuentes qué pensaste de mí ese día" },
+  23: { t: "Ya casi", m: "Mañana es Nochebuena. Hoy solo quería recordarte que eres mi persona favorita.", v: "un beso por cada día que no nos vimos" },
+  24: { t: "Nochebuena", m: "Feliz Nochebuena, Astrid. El mejor regalo de este año fue tenerte conmigo. Gracias por existir.", v: "tu regalo de verdad, que te lo doy en persona 🎁" },
+};
+// Orden barajado de las puertas, como en los calendarios de verdad.
+const ORDEN = [7, 15, 2, 19, 11, 24, 4, 21, 9, 13, 17, 1, 23, 6, 12, 20, 3, 10, 16, 8, 22, 14, 5, 18];
+/* ============================== */
+
+const meses = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" ");
+document.getElementById("nombre").textContent = NOMBRE;
+
+// #vista-previa en la URL abre todo (para que tú lo revises sin esperar).
+const preview = location.hash === "#vista-previa";
+const hoy = new Date();
+const diaHoy = (hoy.getFullYear() === AÑO && hoy.getMonth() === 11) ? hoy.getDate()
+             : (hoy.getFullYear() > AÑO ? 31 : 0);
+const disponible = d => preview || d <= diaHoy;
+
+const KEY = "adviento-" + AÑO;
+let abiertas = new Set();
+try { abiertas = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify([...abiertas])); } catch (e) {} };
+
+const grid = document.getElementById("grid");
+const hint = document.getElementById("hint");
+const regalos = ["🎁","💌","☕","🎄","⭐","🕯️","🍫","💛"];
+
+ORDEN.forEach(d => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "door" + (d === 24 ? " big" : "");
+  b.id = "puerta-" + d;
+  b.setAttribute("aria-label", "Puerta del " + d + " de diciembre");
+  b.innerHTML = `<span class="inside" aria-hidden="true">${regalos[d % regalos.length]}</span>
+    <span class="leaf"><span class="num">${d}</span><span class="knob"></span></span>`;
+  if (!disponible(d)) b.classList.add("locked");
+  if (d === diaHoy && !abiertas.has(d)) b.classList.add("today");
+  if (abiertas.has(d) && disponible(d)) b.classList.add("opened");
+  b.addEventListener("click", () => abrir(d, b));
+  grid.appendChild(b);
+});
+
+function actualizarHint() {
+  if (preview) { hint.innerHTML = "<strong>Vista previa:</strong> todas las puertas abiertas."; return; }
+  if (diaHoy === 0) { hint.textContent = "Las puertas empiezan a abrirse el 1 de diciembre."; return; }
+  if (diaHoy > 24) { hint.textContent = "¡Feliz Navidad! Puedes volver a abrir todas las puertas."; return; }
+  hint.innerHTML = abiertas.has(diaHoy)
+    ? "Ya abriste la de hoy. Vuelve mañana ♥"
+    : `Hoy toca la puerta <strong>${diaHoy}</strong>. Búscala, está brillando.`;
+}
+actualizarHint();
+
+function abrir(d, b) {
+  if (!disponible(d)) {
+    const falta = d - diaHoy;
+    hint.textContent = diaHoy === 0 ? "Paciencia, todavía no es diciembre 🙈"
+      : `Esa se abre el ${d} de diciembre. Falta${falta > 1 ? "n" : ""} ${falta} día${falta > 1 ? "s" : ""} 🙈`;
+    b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+    return;
+  }
+  const primeraVez = !b.classList.contains("opened");
+  b.classList.add("opened"); b.classList.remove("today");
+  abiertas.add(d); guardar(); actualizarHint();
+  setTimeout(() => mostrar(d), primeraVez ? 650 : 0);
+}
+
+const modal = document.getElementById("modal");
+function mostrar(d) {
+  const x = DIAS[d];
+  document.getElementById("m-date").textContent = d + " de " + meses[11];
+  document.getElementById("m-title").textContent = x.t;
+  document.getElementById("m-text").textContent = x.m.replace("mi amor", NOMBRE);
+  document.getElementById("m-vale-text").textContent = x.v;
+  modal.showModal();
+}
+document.getElementById("m-close").addEventListener("click", () => modal.close());
+modal.addEventListener("click", e => { if (e.target === modal) modal.close(); });
+
+// Nieve
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.getElementById("snow"), ctx = c.getContext("2d");
+  let W, H, copos = [];
+  const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
+  size(); addEventListener("resize", size);
+  for (let i = 0; i < 90; i++) copos.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.2 + .6, s: Math.random() * .6 + .25, o: Math.random() * 6 });
+  (function tick(t) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(244,247,248,.75)";
+    for (const p of copos) {
+      p.y += p.s; p.x += Math.sin(t / 1400 + p.o) * .3;
+      if (p.y > H + 4) { p.y = -4; p.x = Math.random() * W; }
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  })(0);
+})();
+</script>
+</body>
+</html>
