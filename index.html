@@ -3,53 +3,94 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Nuestro Adviento</title>
+<title>Nuestro Adviento · Para mi princesa</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Outfit:wght@300;400;600&family=Caveat:wght@500;700&display=swap">
 <style>
-/* Layout: una caja de madera nocturna con 24 puertas barajadas; la 24 es doble. Look único, nocturno, a propósito. */
+/* Caja nocturna de madera con 24 puertas barajadas y 24 fondos únicos por día. */
 :root {
   --night: #0f1d24;
-  --night-2: #16303a;
   --door: #e9c98f;
   --door-edge: #b88a4a;
   --ink: #3b2414;
   --ribbon: #b3263a;
   --glow: #ffd98a;
+  --card-accent: #b3263a;
   --snow: #f4f7f8;
-  --muted: #9fb7bf;
+  --muted: #b8cad0;
   --display: "Young Serif", Georgia, serif;
   --body: "Outfit", system-ui, sans-serif;
   --hand: "Caveat", "Segoe Print", cursive;
   color-scheme: dark;
 }
-html, body { min-height: 100%; }
+html, body { min-height: 100%; margin: 0; }
 body {
-  background: radial-gradient(120% 80% at 50% 0%, var(--night-2), var(--night) 70%) fixed, var(--night);
+  background: var(--night);
   color: var(--snow);
   font-family: var(--body);
   font-size: 16px;
   line-height: 1.55;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 2rem 3rem;
+  padding-block: 4.6rem 3.5rem;
   overflow-x: hidden;
+  position: relative;
 }
-#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-main { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; display: grid; gap: 1.75rem; }
-header { text-align: center; display: grid; gap: .35rem; }
+
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.bg-layer.is-active { opacity: 1; }
+
+#ambient {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+main {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.5rem;
+}
+
+header { text-align: center; display: grid; gap: .4rem; justify-items: center; }
 .eyebrow { font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 8vw, 3.4rem); line-height: 1.05; margin: 0; text-wrap: balance; }
-h1 .para { font-family: var(--hand); color: var(--glow); font-size: .8em; display: block; }
-.sub { color: var(--muted); margin: 0; }
+h1 .para { font-family: var(--hand); color: var(--glow); font-size: .8em; display: block; transition: color .6s ease; }
+.sub { color: var(--muted); margin: 0; max-width: 44ch; }
+
+.scene-pill {
+  margin: .2rem 0 0;
+  padding: .28rem .8rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  letter-spacing: .04em;
+  color: var(--snow);
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .16);
+  backdrop-filter: blur(6px);
+  transition: border-color .6s ease;
+}
 
 .box {
   background: linear-gradient(160deg, #5a3a22, #3e2716);
   border-radius: 14px;
   padding: clamp(10px, 2.5vw, 18px);
-  box-shadow: 0 20px 50px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.06);
+  box-shadow: 0 20px 50px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.07);
   position: relative;
 }
 .grid {
@@ -87,8 +128,19 @@ h1 .para { font-family: var(--hand); color: var(--glow); font-size: .8em; displa
   color: var(--ink);
   display: grid; place-items: center;
   transform-origin: left center;
-  transition: transform .9s cubic-bezier(.3,1.3,.5,1), box-shadow .2s;
   backface-visibility: hidden;
+  transition: box-shadow .2s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .door .leaf {
+    transition: transform .9s cubic-bezier(.3,1.3,.5,1), box-shadow .2s;
+  }
+  .door.today .leaf {
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  .door.shake .leaf {
+    animation: shake .45s;
+  }
 }
 .door .num { font-family: var(--display); font-size: clamp(1.15rem, 5vw, 2rem); line-height: 1; }
 .door.big .num { font-size: clamp(1.6rem, 7vw, 2.8rem); }
@@ -102,10 +154,10 @@ h1 .para { font-family: var(--hand); color: var(--glow); font-size: .8em; displa
 .door.big .num { position: relative; z-index: 1; background: var(--door); padding: .15em .35em; border-radius: 6px; }
 .door.locked .leaf { filter: saturate(.55) brightness(.82); }
 .door.locked .leaf::before { content: "🔒"; position: absolute; top: 6%; right: 8%; font-size: .7rem; opacity: .55; }
-.door.today .leaf { box-shadow: inset 0 0 0 2px var(--door-edge), 0 0 0 3px var(--glow), 0 0 22px var(--glow); animation: pulse 2.2s ease-in-out infinite; }
+.door.today .leaf { box-shadow: inset 0 0 0 2px var(--door-edge), 0 0 0 3px var(--glow), 0 0 22px var(--glow); }
 .door.opened .leaf { transform: rotateY(-105deg); box-shadow: none; }
+.door.active-theme .inside { box-shadow: inset 0 0 12px rgba(120,60,0,.35), 0 0 0 2px var(--glow); }
 .door:focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; border-radius: 8px; }
-.door.shake .leaf { animation: shake .45s; }
 @keyframes pulse { 50% { box-shadow: inset 0 0 0 2px var(--door-edge), 0 0 0 3px var(--glow), 0 0 6px var(--glow); } }
 @keyframes shake { 20%,60% { transform: translateX(-4px); } 40%,80% { transform: translateX(4px); } }
 
@@ -114,105 +166,458 @@ h1 .para { font-family: var(--hand); color: var(--glow); font-size: .8em; displa
 
 dialog {
   border: 0; padding: 0; background: transparent; color: var(--ink);
-  width: min(92vw, 440px); max-width: 100%;
+  width: min(92vw, 450px); max-width: 100%;
+  margin: auto;
 }
-dialog::backdrop { background: rgba(5,12,16,.72); backdrop-filter: blur(3px); }
+dialog::backdrop { background: rgba(5,12,16,.72); backdrop-filter: blur(4px); }
 .card {
   background: #fbf3e3;
-  border-radius: 12px;
-  padding: 1.75rem 1.5rem 1.25rem;
-  display: grid; gap: .9rem;
-  box-shadow: 0 30px 60px rgba(0,0,0,.5);
+  border-radius: 14px;
+  padding: 1.65rem 1.5rem 1.25rem;
+  display: grid; gap: .85rem;
+  box-shadow: 0 30px 60px rgba(0,0,0,.55);
   position: relative;
-  border-top: 10px solid var(--ribbon);
+  border-top: 10px solid var(--card-accent);
 }
-.card .date { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: #8a6a4a; }
-.card h2 { font-family: var(--display); font-weight: 400; margin: 0; font-size: 1.6rem; line-height: 1.15; text-wrap: balance; }
-.card p { margin: 0; font-size: 1.05rem; }
+.card .date { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: #8a6a4a; display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.card h2 { font-family: var(--display); font-weight: 400; margin: 0; font-size: 1.55rem; line-height: 1.15; text-wrap: balance; color: var(--ink); }
+.card p { margin: 0; font-size: 1.03rem; color: #462c1a; }
 .vale {
-  font-family: var(--hand); font-size: 1.45rem; line-height: 1.2;
+  font-family: var(--hand); font-size: 1.42rem; line-height: 1.2;
   border: 2px dashed var(--door-edge); border-radius: 8px;
-  padding: .6rem .8rem; background: #fff8ea; color: #6a3a1a;
+  padding: .65rem .85rem; background: #fff8ea; color: #6a3a1a;
 }
-.vale small { display: block; font-family: var(--body); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: #8a6a4a; }
+.vale small { display: block; font-family: var(--body); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: #8a6a4a; margin-bottom: .15rem; }
 .card button {
-  justify-self: end; border: 0; border-radius: 999px; padding: .55rem 1.2rem;
+  justify-self: end; border: 0; border-radius: 999px; padding: .55rem 1.25rem;
   background: var(--ribbon); color: #fff; font: 600 .95rem var(--body); cursor: pointer;
 }
 .card button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-footer { text-align: center; font-family: var(--hand); font-size: 1.35rem; color: var(--glow); }
 
-@media (prefers-reduced-motion: reduce) {
-  .door .leaf { transition: none; }
-  .door.today .leaf, .door.shake .leaf { animation: none; }
+.footer-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .65rem;
+}
+footer { text-align: center; font-family: var(--hand); font-size: 1.38rem; color: var(--glow); transition: color .6s ease; }
+
+.motion-btn {
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(0,0,0,.25);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: .28rem .75rem;
+  font: 400 .78rem var(--body);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+.motion-btn:hover { color: var(--snow); border-color: rgba(255,255,255,.35); }
+.motion-btn:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+
+/* Barra solo visible en #vista-previa para probar los 24 fondos y mensajes fácilmente */
+.preview-bar {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem;
+  padding: .65rem;
+  border-radius: 12px;
+  background: rgba(0,0,0,.45);
+  border: 1px solid rgba(255,255,255,.16);
+  backdrop-filter: blur(8px);
+}
+.preview-bar.visible { display: flex; }
+.preview-bar button {
+  border: 1px solid rgba(255,255,255,.2);
+  background: rgba(255,255,255,.08);
+  color: var(--snow);
+  border-radius: 8px;
+  padding: .28rem .55rem;
+  font: 500 .78rem var(--body);
+  cursor: pointer;
+}
+.preview-bar button.is-current {
+  background: var(--glow);
+  color: var(--ink);
+  border-color: var(--glow);
+  font-weight: 600;
+}
+
+/* ===== Capa navideña permanente ===== */
+dialog { overflow: visible; }
+.xmas-glow {
+  position: fixed; inset: -20%; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(28% 22% at 18% 28%, rgba(214, 40, 57, .30), transparent 70%),
+    radial-gradient(26% 22% at 82% 22%, rgba(30, 150, 85, .28), transparent 70%),
+    radial-gradient(24% 20% at 55% 78%, rgba(255, 200, 90, .20), transparent 70%),
+    radial-gradient(20% 18% at 30% 85%, rgba(30, 150, 85, .18), transparent 70%);
+  mix-blend-mode: screen;
+}
+.trees { position: fixed; left: 0; right: 0; bottom: 0; height: 170px; z-index: 1; pointer-events: none; }
+.trees svg { width: 100%; height: 100%; display: block; }
+.sleigh {
+  position: fixed; top: 13vh; left: 0; z-index: 1; pointer-events: none; opacity: 0;
+  font-size: clamp(1.4rem, 4vw, 2.2rem); white-space: nowrap;
+  filter: drop-shadow(0 0 8px rgba(255, 220, 150, .75));
+}
+.garland { position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 3; pointer-events: none; }
+.garland svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bulb {
+  position: absolute; width: 10px; height: 15px; border-radius: 50% 50% 45% 45%;
+  background: var(--c); box-shadow: 0 0 12px 3px var(--c);
+  transform: translate(-50%, 0) rotate(var(--r));
+}
+.bulb::before { content: ""; position: absolute; top: -4px; left: 2px; width: 6px; height: 5px; background: #2f3a2f; border-radius: 2px; }
+.burst { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.burst span { position: absolute; left: 0; top: 0; line-height: 1; will-change: transform, opacity; }
+#m-card { z-index: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .xmas-glow { animation: drift 16s ease-in-out infinite alternate; }
+  .bulb { animation: twinkle var(--t, 1.6s) ease-in-out infinite; animation-delay: var(--d); }
+  .tree-light { animation: twinkle 1.8s ease-in-out infinite; }
+  .tree-star { animation: starglow 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .sleigh { animation: fly 34s linear infinite 3s; }
+}
+body.paused .xmas-glow, body.paused .bulb, body.paused .tree-light, body.paused .tree-star { animation-play-state: paused; }
+body.paused .sleigh { display: none; }
+@keyframes drift {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(5%, -4%) rotate(3deg); }
+  100% { transform: translate(-5%, 4%) rotate(-3deg); }
+}
+@keyframes twinkle { 50% { opacity: .3; box-shadow: 0 0 2px 0 var(--c); } }
+@keyframes starglow { 50% { opacity: .55; transform: scale(.82); } }
+@keyframes fly {
+  0% { transform: translate(105vw, 0); opacity: 1; }
+  8% { transform: translate(75vw, -16px); }
+  16% { transform: translate(45vw, 10px); }
+  24% { transform: translate(15vw, -12px); }
+  32% { transform: translate(-25vw, 4px); opacity: 1; }
+  32.1%, 100% { transform: translate(-25vw, 0); opacity: 0; }
 }
 </style>
 </head>
 <body>
 
-<canvas id="snow" aria-hidden="true"></canvas>
+<div class="bg-layer is-active" id="bg-a" aria-hidden="true"></div>
+<div class="bg-layer" id="bg-b" aria-hidden="true"></div>
+<div class="xmas-glow" aria-hidden="true"></div>
+<div class="sleigh" aria-hidden="true">🦌🦌🛷✨</div>
+<canvas id="ambient" aria-hidden="true"></canvas>
+<div class="trees" id="trees" aria-hidden="true"></div>
+<div class="garland" id="garland" aria-hidden="true"></div>
+
 <main>
   <header>
-    <span class="eyebrow">Diciembre · 24 puertas</span>
+    <span class="eyebrow">Diciembre · 24 puertas · 24 mundos</span>
     <h1><span class="para">para</span><span id="nombre">mi princesa</span></h1>
-    <p class="sub">Una puerta por día hasta Nochebuena. Ninguna se abre antes de tiempo.</p>
+    <p class="sub">Una puerta por día hasta Nochebuena. Cada día cambia el cielo y guarda algo nuestro.</p>
+    <p class="scene-pill" id="scene-pill"></p>
   </header>
 
   <div class="box"><div class="grid" id="grid"></div></div>
   <p class="hint" id="hint" aria-live="polite"></p>
-  <footer>Te quiero un montón ♥</footer>
+
+  <div class="preview-bar" id="preview-bar" aria-label="Selector de vista previa por día"></div>
+
+  <div class="footer-row">
+    <footer>Te amoooooooooooooooo grande, mi negrita ♥</footer>
+    <button type="button" class="motion-btn" id="motion-toggle">Pausar ambiente</button>
+  </div>
 </main>
 
-<dialog id="modal" aria-labelledby="m-title">
-  <div class="card">
-    <span class="date" id="m-date"></span>
+<dialog id="modal" closedby="any" aria-labelledby="m-title">
+  <div class="card" id="m-card">
+    <span class="date"><span id="m-date"></span><span id="m-theme"></span></span>
     <h2 id="m-title"></h2>
     <p id="m-text"></p>
     <div class="vale" id="m-vale"><small>Vale por</small><span id="m-vale-text"></span></div>
     <button type="button" id="m-close">Cerrar</button>
   </div>
+  <div class="burst" id="burst" aria-hidden="true"></div>
 </dialog>
 
 <script>
-/* ====== PERSONALIZA AQUÍ ====== */
+/* ====== PERSONALIZADO PARA NUESTRA HISTORIA ====== */
 const NOMBRE = "mi princesa";
 const AÑO = 2026;
-// Cada día: título, mensaje y un "vale" (algo que le regalas ese día).
-// Entre semana: cosas para la llamada de la noche. Sábados y domingos (5-6, 12-13, 19-20): planes juntos en casa.
+
 const DIAS = {
-  1:  { t: "Empezamos", m: "Hoy arranca la cuenta regresiva: 24 puertas hasta Nochebuena. Unas son para nuestras llamadas de la noche y otras para los fines de semana.", v: "que esta noche te cuente por qué te elegí" },
-  2:  { t: "Nuestras llamadas", m: "Mi parte favorita del día es cuando hablamos en la noche. Lo demás es esperar a que llegue esa hora.", v: "una llamada sin apuro, y tú cuelgas primero" },
-  3:  { t: "Algo rico", m: "Hoy te toca consentirte. Cómprate eso que se te antoja, que va por mi cuenta.", v: "algo rico que yo invito" },
-  4:  { t: "Ya casi es sábado", m: "Mañana nos vemos. Llevo toda la semana contando los días.", v: "un abrazo largo apenas te vea" },
-  5:  { t: "Nuestro sábado", m: "No hace falta salir a ningún lado. Con una cobija, una película y tú tengo el plan perfecto.", v: "una tarde de películas, tú eliges (sin quejarme)" },
-  6:  { t: "Desayuno", m: "Hoy no te levantes temprano. Del desayuno me encargo yo.", v: "un desayuno hecho por mí" },
-  7:  { t: "Velitas", m: "Hoy es noche de velitas. Prende una donde estés y pide un deseo, que yo prendo otra aquí y pido lo mismo.", v: "un deseo que te ayudo a cumplir" },
-  8:  { t: "Playlist", m: "Te armé una lista de canciones que me recuerdan a ti. Escúchala cuando me extrañes.", v: "una playlist hecha solo para ti" },
-  9:  { t: "Buenos días", m: "Mañana al despertar vas a tener una nota de voz mía. Escúchala antes de hacer cualquier otra cosa.", v: "una nota de voz de buenos días" },
-  10: { t: "Lo que admiro", m: "Admiro lo fuerte que eres, aunque a veces no te des cuenta.", v: "que esta noche te diga cinco cosas que admiro de ti" },
-  11: { t: "Cine a distancia", m: "Esta noche vemos la misma película al mismo tiempo, cada uno en su casa y en llamada, comentando todo.", v: "una noche de película a distancia, con cotufas" },
-  12: { t: "Mitad del camino", m: "Ya vamos por la mitad, y justo hoy nos toca vernos. Lo mejor de diciembre hasta ahora has sido tú.", v: "una noche de gaitas y baile en la sala" },
-  13: { t: "Domingo tranquilo", m: "Hoy toca descansar. Tú te acuestas y yo me encargo de consentirte.", v: "un masaje de 20 minutos" },
-  14: { t: "Carta", m: "Esta semana te doy una carta escrita a mano. De las de verdad, con mi letra fea y todo.", v: "una carta de amor escrita a mano" },
-  15: { t: "Antojo", m: "¿Pan de jamón? ¿Un dulce? ¿Algo salado? Dime qué se te antoja hoy y es tuyo.", v: "tu antojo de hoy, yo invito" },
-  16: { t: "Lo que viene", m: "Me emociona todo lo que nos falta por vivir juntos. Tengo una lista larga.", v: "que esta noche planeemos juntos el año que viene" },
-  17: { t: "Preguntas", m: "Esta noche jugamos a las preguntas: cosas que todavía no sabemos el uno del otro. Nada de hacer trampa.", v: "una noche de preguntas por llamada" },
-  18: { t: "Tú eliges", m: "Este fin de semana mandas tú. Lo que digas, se hace.", v: "un sí a lo que pidas (dentro de lo razonable 😅)" },
-  19: { t: "Hallacas", m: "Hoy nos ensuciamos las manos haciendo hallacas. Tú amarras, yo pongo el guiso.", v: "un día de hallacas juntos" },
-  20: { t: "Abrigaditos", m: "Cobija, chocolate caliente y una película navideña de esas malas pero buenas.", v: "una tarde de cobija y chocolate" },
-  21: { t: "Cinco razones", m: "Te quiero por tu risa, tu terquedad, tu forma de cuidarme, tus ojos y porque sí.", v: "una razón nueva cada noche, cuando hablemos" },
-  22: { t: "Recuerdo", m: "¿Te acuerdas de la primera vez que hablamos? Yo me acuerdo de todo.", v: "que esta noche me cuentes qué pensaste de mí ese día" },
-  23: { t: "Ya casi", m: "Mañana es Nochebuena. Hoy solo quería recordarte que eres mi persona favorita.", v: "un beso por cada día que no nos vimos" },
-  24: { t: "Nochebuena", m: "Feliz Nochebuena, mi princesa. El mejor regalo de este año fue tenerte conmigo. Gracias por existir.", v: "tu regalo de verdad, que te lo doy en persona 🎁" },
+  1: {
+    t: "Empezamos",
+    m: "Hoy arranca la cuenta regresiva: 24 puertas hasta Nochebuena. Unas son para nuestras llamadas de la noche y otras para los fines de semana.",
+    v: "que esta noche te cuente por qué te elegí",
+    label: "✨ Noche de cumple mes",
+    bg: "radial-gradient(120% 80% at 50% 0%, #1d3566, #0a1428 72%)",
+    glow: "#ffd98a",
+    accent: "#264b8c",
+    mode: "stars",
+    pColor: "rgba(255, 240, 200, .82)"
+  },
+  2: {
+    t: "Algo hecho para ti",
+    m: "Anoche me escribiste «Siempre había querido que programaras algo para mi». Eso me llegó mucho, mi princesa. No es perfecto, pero cada puertica la pensé en ti y me ilusiona que la abras todos los días.",
+    v: "una llamada sin apuro esta noche, y después a dormir temprano que te lo mereces",
+    label: "💻 Hecho para ti",
+    bg: "radial-gradient(125% 85% at 50% 0%, #4b2354, #1b0e26 72%)",
+    glow: "#f7b2d9",
+    accent: "#8f3985",
+    mode: "fireflies",
+    pColor: "rgba(247, 178, 217, .85)"
+  },
+  3: {
+    t: "Helado para el sábado",
+    m: "Me dijiste «ño se comer helado yo sola» y que «los helados son para comer mientras hablas». Así que este no te lo vas a comer sola: el sábado, cuando nos veamos, nos comemos uno juntos hablando de todo (o lo que te provoque, que ya sé que este mes te estás cuidando).",
+    v: "un helado juntos el sábado, hablando sin apuro 🍧",
+    label: "🍧 Helado pendiente",
+    bg: "radial-gradient(120% 85% at 20% 0%, #14545c, #0b242b 65%), radial-gradient(80% 60% at 85% 90%, #3d2248, transparent)",
+    glow: "#7ce8d6",
+    accent: "#1f7a8c",
+    mode: "bubbles",
+    pColor: "rgba(124, 232, 214, .45)"
+  },
+  4: {
+    t: "Por fin viernes",
+    m: "Sobreviviste a la semana, mi princesa. Sé que han sido días pesados en la oficina. Hoy cuando salgas olvídate un ratico del trabajo, que aquí en El Llanito hay alguien muy orgulloso de ti.",
+    v: "que esta noche me eches todo el cuento de la semana y yo solo escucho",
+    label: "🌙 Por fin viernes",
+    bg: "radial-gradient(120% 85% at 50% 0%, #5c301c, #24140e 72%)",
+    glow: "#f5b971",
+    accent: "#8c4a27",
+    mode: "embers",
+    pColor: "rgba(245, 185, 113, .8)"
+  },
+  5: {
+    t: "Mi Negrita 🌞🌴",
+    m: "En mi teléfono sigues guardada como «Mi Negrita Abogada 🌞🌴❤‍🔥» y no pienso cambiarlo. Es que eres eso: solecito, playa y fuego, todo junto.",
+    v: "que busquemos juntos una playa para ir los dos apenas se pueda",
+    label: "🌴 Mi Negrita",
+    bg: "radial-gradient(120% 90% at 50% 0%, #186b78, #092635 72%)",
+    glow: "#5ce1e6",
+    accent: "#0e6b78",
+    mode: "waves",
+    pColor: "rgba(130, 240, 245, .75)"
+  },
+  6: {
+    t: "Pendiente de ti",
+    m: "Todas las mañanas nos contamos qué desayunamos: que si arepita con huevito, que si huevito sancochado con plátano… y tú siempre pendiente de que yo coma. Hoy domingo me toca a mí estar pendiente de ti.",
+    v: "un almuerzo invitado por mí el próximo fin, donde tú quieras 🍽️",
+    label: "🍳 Domingo",
+    bg: "radial-gradient(120% 85% at 50% 0%, #5b4232, #211813 72%)",
+    glow: "#f3d5a5",
+    accent: "#7a5438",
+    mode: "bubbles",
+    pColor: "rgba(243, 213, 165, .42)"
+  },
+  7: {
+    t: "Lunes otra vez",
+    m: "Los lunes pesan, lo sé. Hoy cuando estés esperando el ascensor o en la camionetica, acuérdate que desde temprano hay alguien pensando en ti.",
+    v: "un audio de buenos días mañana, antes de que salgas de tu casa",
+    label: "☕ Lunes de oficina",
+    bg: "radial-gradient(120% 85% at 50% 10%, #3b273c, #171c36 55%, #0a0d1a 100%)",
+    glow: "#ffcf70",
+    accent: "#c97a2b",
+    mode: "embers",
+    pColor: "rgba(255, 207, 112, .88)"
+  },
+  8: {
+    t: "Nuestro Spotify",
+    m: "Tanto que nos prestamos el Spotify que ya hay canciones que no puedo escuchar sin pensar en ti. Así que hice algo con ellas.",
+    v: "una playlist hecha por mí para el camino a la oficina",
+    label: "🎵 Tu soundtrack",
+    bg: "radial-gradient(120% 85% at 50% 0%, #17533b, #091d16 74%)",
+    glow: "#6ee7a8",
+    accent: "#1db954",
+    mode: "notes",
+    pColor: "rgba(110, 231, 168, .82)"
+  },
+  9: {
+    t: "¡Recuerda la racha!",
+    m: "Todas las noches, sin falta: «Recuerda la racha». Eres la guardiana oficial de la racha y la verdad me encanta que te importe tanto esa bobería nuestra.",
+    v: "que hoy la racha la prendo yo primero, sin que me lo recuerdes 🔥",
+    label: "🔥 Racha encendida",
+    bg: "radial-gradient(120% 85% at 50% 15%, #5c1e16, #2b0f12 60%, #12080a 100%)",
+    glow: "#ff8c66",
+    accent: "#d9482b",
+    mode: "embers",
+    pColor: "rgba(255, 140, 80, .85)"
+  },
+  10: {
+    t: "Mi abogada",
+    m: "Me encanta verte en tus cosas de abogada: las guardias con el 5to, los solicitados, las carreras de la oficina. A veces llegas cansadísima y aun así sigues pendiente de mí. Te admiro mucho, en serio.",
+    v: "que esta noche te diga cinco cosas que admiro de ti",
+    label: "⚖️ Mi abogada",
+    bg: "radial-gradient(120% 85% at 50% 0%, #592238, #240d18 72%)",
+    glow: "#f4c07a",
+    accent: "#7a2342",
+    mode: "fireflies",
+    pColor: "rgba(244, 192, 122, .8)"
+  },
+  14: {
+    t: "Lunes de antojo",
+    m: "Los lunes se pasan mejor con algo rico. ¿Caracas Burger, un pepito marino o una pizza? Tú escoges y te llega por delivery a tu casa después del trabajo, y en la llamada me cuentas qué tal.",
+    v: "tu cena de hoy por delivery, yo invito",
+    label: "🍔 Lunes de antojo",
+    bg: "radial-gradient(120% 85% at 50% 0%, #633120, #231311 72%)",
+    glow: "#ffad69",
+    accent: "#b5522c",
+    mode: "fireflies",
+    pColor: "rgba(255, 173, 105, .78)"
+  },
+  12: {
+    t: "Mitad del camino",
+    m: "Ya vamos por la mitad del calendario. Te debo otra salida al cine, y esta vez prometo salir temprano para no quedarme atrapado en la cola 😅",
+    v: "una salida al cine: tú escoges la película y yo pongo las cotufas",
+    label: "🎬 Mitad de diciembre",
+    bg: "radial-gradient(120% 85% at 50% 0%, #1f3f7a, #0a152e 74%)",
+    glow: "#8ec5fc",
+    accent: "#2e5cb8",
+    mode: "stars",
+    pColor: "rgba(180, 215, 255, .82)"
+  },
+  13: {
+    t: "Mimidita la princesa",
+    m: "Hoy es domingo y no quiero que hagas nada. Solo descansar, dormir sabroso y dejarte consentir, mimidita.",
+    v: "una tarde de mimos y siesta cuando nos veamos",
+    label: "🌙 Domingo de descanso",
+    bg: "radial-gradient(120% 85% at 50% 0%, #3c316b, #16132b 74%)",
+    glow: "#cbb6ff",
+    accent: "#5b48a3",
+    mode: "snow",
+    pColor: "rgba(220, 205, 255, .72)"
+  },
+  11: {
+    t: "Hoy me gradúo",
+    m: "Si todo sale como está planificado, hoy me gradúo. Cuando presenté la tesis me escribiste «Oficialmente y Académicamente Mi inge» y no sabes lo que eso significó para mí. Estuviste pendiente todo el camino, y este título también tiene un pedacito tuyo.",
+    v: "celebrarlo juntos este fin de semana, como tú quieras 🎓",
+    label: "🎓 Día de grado",
+    bg: "radial-gradient(120% 85% at 50% 0%, #523e2a, #1f1710 74%)",
+    glow: "#ebd09c",
+    accent: "#8c673e",
+    mode: "fireflies",
+    pColor: "rgba(235, 208, 156, .8)"
+  },
+  15: {
+    t: "Las 9 en punto",
+    m: "Ya sabes que a las 9 te llega mi recordatorio de siempre. Es una bobería, pero me gusta ser el que está pendiente de ti en lo chiquito.",
+    v: "una llamada larga esta noche, después del recordatorio de las 9",
+    label: "🕘 Las 9 en punto",
+    bg: "radial-gradient(120% 85% at 50% 0%, #20593b, #0c2218 74%)",
+    glow: "#9be59e",
+    accent: "#2d7a50",
+    mode: "fireflies",
+    pColor: "rgba(155, 229, 158, .75)"
+  },
+  16: {
+    t: "Nuestro espacio",
+    m: "Una vez me dijiste «Hagamos un emprendimiento que nos de para mudarnos juntos». Me reí, pero me lo guardé. Me gusta imaginarlo: nuestro espacio, nuestras cosas y hasta nuestro desorden.",
+    v: "que esta noche armemos juntos la lista de lo que queremos para el 2027",
+    label: "🏡 Lo que viene",
+    bg: "radial-gradient(120% 85% at 50% 0%, #1b4d4a, #081b26 74%)",
+    glow: "#72efdd",
+    accent: "#1f7a73",
+    mode: "aurora",
+    pColor: "rgba(114, 239, 221, .75)"
+  },
+  17: {
+    t: "Nuestro idioma",
+    m: "«Bueños diasssss», «ño», «shi señor», «ti amuuuu». Si alguien leyera nuestro chat pensaría que estamos locos, y la verdad shi.",
+    v: "un ti amuuuuu por cada vez que hoy me digas ño",
+    label: "💬 Nuestro idioma",
+    bg: "radial-gradient(120% 85% at 50% 0%, #56215c, #210f29 74%)",
+    glow: "#f694c1",
+    accent: "#9e3788",
+    mode: "bubbles",
+    pColor: "rgba(246, 148, 193, .45)"
+  },
+  18: {
+    t: "Otro fin solo contigo",
+    m: "Después de Galipán me escribiste «Ya quiero repetir un fin solo contigo». Yo también, mi princesa. Me la pasé muy muy bien contigo.",
+    v: "que planifiquemos el próximo fin de los dos, tú escoges el lugar",
+    label: "🌿 Otro fin juntos",
+    bg: "radial-gradient(120% 85% at 50% 0%, #544422, #1f1a10 74%)",
+    glow: "#ffe082",
+    accent: "#a37b2d",
+    mode: "stars",
+    pColor: "rgba(255, 224, 130, .82)"
+  },
+  19: {
+    t: "La más navideña",
+    m: "Tú que tenías el arbolito armado desde noviembre eres la persona más navideña que conozco. Diciembre contigo sabe a hallaca y a estar juntos.",
+    v: "un plato navideño juntos (con hallaca, claro)",
+    label: "🎄 Espíritu navideño",
+    bg: "radial-gradient(100% 80% at 20% 0%, #521822, transparent 70%), radial-gradient(100% 80% at 85% 15%, #1c3d29, #190d11 75%)",
+    glow: "#f7a072",
+    accent: "#b3263a",
+    mode: "embers",
+    pColor: "rgba(255, 210, 140, .8)"
+  },
+  20: {
+    t: "Abrigaditos",
+    m: "Ya llegó el friíto de diciembre en Caracas. Plan perfecto: cobija, un cafecito y una película navideña de esas malas pero buenas.",
+    v: "una tarde de cobija y película cuando nos veamos",
+    label: "☕ Abrigaditos",
+    bg: "radial-gradient(120% 85% at 50% 0%, #294c63, #0d1c29 74%)",
+    glow: "#a9d6e5",
+    accent: "#3d6e8c",
+    mode: "snow",
+    pColor: "rgba(220, 240, 250, .78)"
+  },
+  21: {
+    t: "Cinco cosas de ti",
+    m: "Cómo me dices «mi sol», que siempre me preguntas si comí, lo trabajadora que eres, tus JAJAJAJA y que me escribes «te amooo» aunque estés ocupadísima. Esas cinco, para empezar.",
+    v: "una razón nueva cada noche hasta el 24",
+    label: "🌞 Cinco cosas",
+    bg: "radial-gradient(120% 85% at 50% 0%, #693c52, #2c2246 55%, #13182e 100%)",
+    glow: "#ffd166",
+    accent: "#b5526c",
+    mode: "waves",
+    pColor: "rgba(255, 209, 102, .8)"
+  },
+  22: {
+    t: "Margarita pendiente",
+    m: "Margarita nos tiene pendiente un viaje de los dos. No sé cuándo todavía, pero va, con playa, sol y cero apuro.",
+    v: "un vale por nuestro primer viaje juntos a la playa 🌴",
+    label: "🌊 Margarita pendiente",
+    bg: "radial-gradient(120% 85% at 50% 0%, #155273, #071e2e 74%)",
+    glow: "#80ed99",
+    accent: "#1b6b8f",
+    mode: "waves",
+    pColor: "rgba(160, 235, 255, .75)"
+  },
+  23: {
+    t: "Ya casi",
+    m: "Mañana es Nochebuena. Hoy solo quería recordarte que eres mi persona favorita y que te amoooooooooooo mucho mucho.",
+    v: "un abrazo largo el 25, apenas te vea",
+    label: "❄️ Casi Nochebuena",
+    bg: "radial-gradient(120% 85% at 50% 0%, #224b78, #0c1b30 74%)",
+    glow: "#bde0fe",
+    accent: "#2b6099",
+    mode: "snow",
+    pColor: "rgba(235, 245, 255, .86)"
+  },
+  24: {
+    t: "Feliz Nochebuena, mi princesa",
+    m: "Llegamos a la 24, mi princesa hermosa. El 1 de diciembre me escribiste que tenerme como compañero de vida era lo mejor que te había pasado. Yo pienso lo mismo de ti. Hoy cada uno está con su familia, pero mañana te veo. Feliz Nochebuena, te amoooooo con todo mi corazón.",
+    v: "tu regalo de verdad, que te lo doy en persona mañana 25 🎁❤‍🔥",
+    label: "🎁 Feliz Nochebuena",
+    bg: "radial-gradient(110% 80% at 25% 0%, #5c141f, transparent 68%), radial-gradient(110% 80% at 80% 10%, #17422a, #170a0d 75%)",
+    glow: "#ffd98a",
+    accent: "#b3263a",
+    mode: "aurora",
+    pColor: "rgba(255, 224, 145, .88)"
+  }
 };
+
 // Orden barajado de las puertas, como en los calendarios de verdad.
 const ORDEN = [7, 15, 2, 19, 11, 24, 4, 21, 9, 13, 17, 1, 23, 6, 12, 20, 3, 10, 16, 8, 22, 14, 5, 18];
-/* ============================== */
+/* ================================================= */
 
 const meses = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" ");
 document.getElementById("nombre").textContent = NOMBRE;
 
-// #vista-previa en la URL abre todo (para que tú lo revises sin esperar).
 const preview = location.hash === "#vista-previa";
 const hoy = new Date();
 const diaHoy = (hoy.getFullYear() === AÑO && hoy.getMonth() === 11) ? hoy.getDate()
@@ -224,6 +629,44 @@ let abiertas = new Set();
 try { abiertas = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
 const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify([...abiertas])); } catch (e) {} };
 
+/* --- Sistema de fondos dinámicos por día --- */
+const bgA = document.getElementById("bg-a");
+const bgB = document.getElementById("bg-b");
+const scenePill = document.getElementById("scene-pill");
+let frontIsA = true;
+let temaActual = Math.min(24, Math.max(1, diaHoy || 1));
+
+function aplicarTema(d, instant = false) {
+  const info = DIAS[d] || DIAS[1];
+  temaActual = d;
+  document.documentElement.style.setProperty("--glow", info.glow);
+  document.documentElement.style.setProperty("--card-accent", info.accent);
+  scenePill.textContent = `Día ${d} · ${info.label}`;
+
+  if (instant) {
+    bgA.style.background = info.bg;
+    bgA.classList.add("is-active");
+    bgB.classList.remove("is-active");
+    frontIsA = true;
+  } else {
+    const incoming = frontIsA ? bgB : bgA;
+    const outgoing = frontIsA ? bgA : bgB;
+    incoming.style.background = info.bg;
+    incoming.classList.add("is-active");
+    outgoing.classList.remove("is-active");
+    frontIsA = !frontIsA;
+  }
+
+  document.querySelectorAll(".door").forEach(el => {
+    el.classList.toggle("active-theme", el.id === "puerta-" + d);
+  });
+  document.querySelectorAll("#preview-bar button").forEach(btn => {
+    btn.classList.toggle("is-current", Number(btn.dataset.day) === d);
+  });
+  if (window.__setAmbient) window.__setAmbient(d);
+}
+
+/* --- Rejilla de puertas --- */
 const grid = document.getElementById("grid");
 const hint = document.getElementById("hint");
 const regalos = ["🎁","💌","☕","🎄","⭐","🕯️","🍫","💛"];
@@ -244,11 +687,11 @@ ORDEN.forEach(d => {
 });
 
 function actualizarHint() {
-  if (preview) { hint.innerHTML = "<strong>Vista previa:</strong> todas las puertas abiertas."; return; }
+  if (preview) { hint.innerHTML = "<strong>Vista previa:</strong> todas las puertas abiertas. Usa los botones abajo para probar cada fondo."; return; }
   if (diaHoy === 0) { hint.textContent = "Las puertas empiezan a abrirse el 1 de diciembre."; return; }
-  if (diaHoy > 24) { hint.textContent = "¡Feliz Navidad! Puedes volver a abrir todas las puertas."; return; }
+  if (diaHoy > 24) { hint.textContent = "¡Feliz Navidad, mi princesa! Toca cualquier puerta para revivir su cielo."; return; }
   hint.innerHTML = abiertas.has(diaHoy)
-    ? "Ya abriste la de hoy. Vuelve mañana ♥"
+    ? "Ya abriste la de hoy. Toca cualquier puerta abierta para cambiar el cielo o vuelve mañana ♥"
     : `Hoy toca la puerta <strong>${diaHoy}</strong>. Búscala, está brillando.`;
 }
 actualizarHint();
@@ -263,41 +706,715 @@ function abrir(d, b) {
   }
   const primeraVez = !b.classList.contains("opened");
   b.classList.add("opened"); b.classList.remove("today");
-  abiertas.add(d); guardar(); actualizarHint();
-  setTimeout(() => mostrar(d), primeraVez ? 650 : 0);
+  if (!preview) { abiertas.add(d); guardar(); }
+  actualizarHint();
+  aplicarTema(d);
+  setTimeout(() => mostrar(d), primeraVez ? 550 : 0);
 }
 
 const modal = document.getElementById("modal");
 function mostrar(d) {
   const x = DIAS[d];
   document.getElementById("m-date").textContent = d + " de " + meses[11];
+  document.getElementById("m-theme").textContent = x.label;
   document.getElementById("m-title").textContent = x.t;
-  document.getElementById("m-text").textContent = x.m.replace("mi amor", NOMBRE);
+  document.getElementById("m-text").textContent = x.m;
   document.getElementById("m-vale-text").textContent = x.v;
   modal.showModal();
+  animarTarjeta(d);
 }
 document.getElementById("m-close").addEventListener("click", () => modal.close());
-modal.addEventListener("click", e => { if (e.target === modal) modal.close(); });
 
-// Nieve
-(() => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const c = document.getElementById("snow"), ctx = c.getContext("2d");
-  let W, H, copos = [];
-  const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
-  size(); addEventListener("resize", size);
-  for (let i = 0; i < 90; i++) copos.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.2 + .6, s: Math.random() * .6 + .25, o: Math.random() * 6 });
-  (function tick(t) {
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "rgba(244,247,248,.75)";
-    for (const p of copos) {
-      p.y += p.s; p.x += Math.sin(t / 1400 + p.o) * .3;
-      if (p.y > H + 4) { p.y = -4; p.x = Math.random() * W; }
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+/* --- Animación única por tarjeta --- */
+const card = document.getElementById("m-card");
+const burstLayer = document.getElementById("burst");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const P9 = "perspective(900px) ";
+const KF = {
+  pop:    { dur: 750, frames: [{transform:"scale(.2)",opacity:0},{transform:"scale(1.08)",opacity:1,offset:.6},{transform:"scale(.97)",offset:.8},{transform:"scale(1)"}] },
+  zoom:   { dur: 850, frames: [{transform:"scale(2.2)",filter:"blur(14px)",opacity:0},{transform:"scale(1)",filter:"blur(0)",opacity:1}] },
+  drop:   { dur: 1050, frames: [{transform:"translateY(-110vh) rotate(-6deg)"},{transform:"translateY(18px) rotate(2deg)",offset:.62},{transform:"translateY(-8px) rotate(-1deg)",offset:.8},{transform:"translateY(0) rotate(0)"}] },
+  rise:   { dur: 950, frames: [{transform:"translateY(60vh) scale(.8)",filter:"blur(8px)",opacity:0},{transform:"translateY(0) scale(1)",filter:"blur(0)",opacity:1}] },
+  slide:  { dur: 950, frames: [{transform:"translateX(-120vw) skewX(20deg)"},{transform:"translateX(22px) skewX(-8deg)",offset:.7},{transform:"translateX(0) skewX(0)"}] },
+  flip:   { dur: 950, frames: [{transform:P9+"rotateY(-100deg)",opacity:0},{transform:P9+"rotateY(12deg)",opacity:1,offset:.7},{transform:P9+"rotateY(0)"}] },
+  flipX:  { dur: 950, origin: "top center", frames: [{transform:P9+"rotateX(-95deg)",opacity:0},{transform:P9+"rotateX(10deg)",opacity:1,offset:.7},{transform:P9+"rotateX(0)"}] },
+  swing:  { dur: 1300, origin: "top center", frames: [{transform:"translateY(-40px) rotate(-28deg)",opacity:0},{transform:"rotate(16deg)",opacity:1,offset:.35},{transform:"rotate(-9deg)",offset:.58},{transform:"rotate(4deg)",offset:.8},{transform:"rotate(0)"}] },
+  jelly:  { dur: 950, frames: [{transform:"scale(0)"},{transform:"scale(1.25,.75)",offset:.4},{transform:"scale(.85,1.15)",offset:.6},{transform:"scale(1.05,.95)",offset:.8},{transform:"scale(1)"}] },
+  spin:   { dur: 1050, ease: "cubic-bezier(.2,.9,.3,1.15)", frames: [{transform:"rotate(-540deg) scale(.1)",opacity:0},{transform:"rotate(0) scale(1)",opacity:1}] },
+  stamp:  { dur: 700, frames: [{transform:"scale(3) rotate(12deg)",opacity:0},{transform:"scale(.95) rotate(-2deg)",opacity:1,offset:.6},{transform:"scale(1) rotate(0)"}] },
+  unfold: { dur: 800, frames: [{clipPath:"inset(50% 0 50% 0 round 14px)"},{clipPath:"inset(0 0 0 0 round 14px)"}] },
+  gift:   { dur: 1500, frames: [{transform:"scale(.1) rotate(-20deg)",opacity:0},{transform:"scale(.55) rotate(12deg)",opacity:1,offset:.28},{transform:"scale(.55) rotate(-12deg)",offset:.42},{transform:"scale(.55) rotate(8deg)",offset:.52},{transform:"scale(1.15) rotate(0)",offset:.78},{transform:"scale(1)"}] }
+};
+const FX_DIA = {
+  1:["pop",["✨","💛","⭐"]], 2:["zoom",["💻","💖","✨"]], 3:["drop",["🍧","💙","🍦"]], 4:["rise",["🌙","⭐","✨"]],
+  5:["slide",["🌞","🌴","❤️‍🔥"]], 6:["flip",["🍳","☕","💛"]], 7:["swing",["☕","💌","🚌"]], 8:["jelly",["🎵","🎶","💚"]],
+  9:["spin",["🔥","✨","📱"]], 10:["stamp",["⚖️","💐","✨"]], 14:["pop",["🍔","🍕","❤️"]], 12:["unfold",["🎬","🍿","⭐"]],
+  13:["rise",["🌙","💜","☁️"]], 11:["flipX",["🎓","🎉","✨"]], 15:["spin",["🕘","💕","✨"]], 16:["unfold",["🏡","🔑","💛"]],
+  17:["jelly",["💬","💕","😘"]], 18:["slide",["🌿","🏔️","❤️"]], 19:["drop",["🎄","🫔","⭐"]], 20:["zoom",["☕","🧣","❄️"]],
+  21:["swing",["🌞","💛","😍"]], 22:["slide",["🌊","🌴","🐚"]], 23:["flip",["⛄","❄️","💙"]], 24:["gift",["🎁","🎄","❤️","⭐","🎅"]]
+};
+const NAVI = ["❄️","🎄","⭐","🎁","🔔"];
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function lanzar(d, delay) {
+  const set = [...FX_DIA[d][1], NAVI[d % NAVI.length]];
+  const estilo = d === 24 ? "burst" : ["burst", "rain", "fountain"][d % 3];
+  const n = d === 24 ? 70 : 32;
+  const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2;
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("span");
+    el.textContent = set[i % set.length];
+    el.style.fontSize = rnd(1, 2.1).toFixed(2) + "rem";
+    burstLayer.appendChild(el);
+    const rot = rnd(-360, 360);
+    let frames, dur, wait = delay;
+    if (estilo === "burst") {
+      const ang = rnd(0, Math.PI * 2), dist = rnd(120, Math.min(W, H) * .65);
+      frames = [
+        { transform: `translate(${cx}px,${cy}px) scale(.3)`, opacity: 1 },
+        { transform: `translate(${cx + Math.cos(ang) * dist}px,${cy + Math.sin(ang) * dist + 70}px) rotate(${rot}deg) scale(1)`, opacity: 0 }
+      ];
+      dur = rnd(1100, 1800);
+    } else if (estilo === "rain") {
+      const x = rnd(0, W);
+      frames = [
+        { transform: `translate(${x}px,-50px) rotate(0)`, opacity: 1 },
+        { transform: `translate(${x + rnd(-80, 80)}px,${H + 50}px) rotate(${rot}deg)`, opacity: .85 }
+      ];
+      dur = rnd(1800, 3000); wait += rnd(0, 900);
+    } else {
+      const dx = rnd(-W * .45, W * .45);
+      frames = [
+        { transform: `translate(${cx}px,${H + 30}px)`, opacity: 1, easing: "cubic-bezier(.2,.7,.4,1)" },
+        { transform: `translate(${cx + dx * .6}px,${rnd(H * .12, H * .45)}px) rotate(${rot / 2}deg)`, opacity: 1, offset: .5, easing: "cubic-bezier(.6,0,.8,.3)" },
+        { transform: `translate(${cx + dx}px,${H + 50}px) rotate(${rot}deg)`, opacity: .7 }
+      ];
+      dur = rnd(1700, 2500); wait += rnd(0, 500);
     }
-    requestAnimationFrame(tick);
-  })(0);
+    const a = el.animate(frames, { duration: dur, delay: wait, fill: "both" });
+    a.onfinish = () => el.remove();
+  }
+}
+
+function animarTarjeta(d) {
+  if (reduceMotion.matches || !card.animate) return;
+  const k = KF[FX_DIA[d][0]];
+  card.getAnimations().forEach(a => a.cancel());
+  burstLayer.replaceChildren();
+  card.style.transformOrigin = k.origin || "center";
+  card.animate(k.frames, { duration: k.dur, easing: k.ease || "cubic-bezier(.2,.8,.3,1)", fill: "backwards" });
+  card.querySelectorAll(".date, h2, p, .vale, button").forEach((el, i) => {
+    el.getAnimations().forEach(a => a.cancel());
+    const sello = el.classList.contains("vale");
+    el.animate(sello
+      ? [{ opacity: 0, transform: "scale(1.5) rotate(-5deg)" }, { opacity: 1, transform: "scale(.97) rotate(-1deg)", offset: .7 }, { opacity: 1, transform: "none" }]
+      : [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+      { duration: sello ? 600 : 480, delay: k.dur * .55 + i * 110, easing: "ease-out", fill: "backwards" });
+  });
+  lanzar(d, k.dur * .45);
+  if (d === 24) lanzar(24, k.dur * .45 + 900);
+}
+modal.addEventListener("close", () => burstLayer.replaceChildren());
+
+/* --- Guirnalda de luces y pinos nevados --- */
+const LUCES = ["#ff4d5e", "#3ddc84", "#ffd166", "#5ab0ff", "#ff9f1c"];
+function construirNavidad() {
+  const w = innerWidth;
+  // Guirnalda
+  const g = document.getElementById("garland");
+  const tramos = Math.max(3, Math.round(w / 260));
+  const yAt = x => 6 + 30 * Math.sin(Math.PI * ((x * tramos / w) % 1));
+  let path = "M0 " + yAt(0);
+  for (let x = 4; x <= w; x += 4) path += " L" + x + " " + yAt(x).toFixed(1);
+  let html = `<svg viewBox="0 0 ${w} 64" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="#1f3b27" stroke-width="2"/></svg>`;
+  const n = Math.max(10, Math.round(w / 38));
+  for (let i = 0; i < n; i++) {
+    const x = (i + .5) * w / n, y = yAt(x);
+    const slope = (yAt(x + 2) - yAt(x - 2)) / 4;
+    html += `<span class="bulb" style="left:${x}px;top:${y + 2}px;--c:${LUCES[i % LUCES.length]};--r:${(Math.atan(slope) * 57).toFixed(0)}deg;--d:${(Math.random() * 1.6).toFixed(2)}s;--t:${rnd(1.2, 2.2).toFixed(2)}s"></span>`;
+  }
+  g.innerHTML = html;
+
+  // Pinos
+  const h = 170, t = document.getElementById("trees");
+  let svg = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
+  const pino = (cx, alto, fondo) => {
+    const base = h - 22, ancho = alto * .62, col = fondo ? "#0c2a1d" : "#0f3a26";
+    let s = "";
+    for (let k = 0; k < 3; k++) {
+      const top = base - alto + k * alto * .26, bot = top + alto * .5, half = ancho / 2 * (0.6 + k * .22);
+      s += `<polygon points="${cx},${top} ${cx - half},${bot} ${cx + half},${bot}" fill="${col}" opacity="${fondo ? .75 : 1}"/>`;
+      s += `<polygon points="${cx},${top} ${cx - half * .28},${top + alto * .13} ${cx + half * .28},${top + alto * .13}" fill="rgba(240,248,255,.75)"/>`;
+    }
+    s += `<rect x="${cx - 4}" y="${base}" width="8" height="10" fill="#3a2414"/>`;
+    if (!fondo) for (let k = 0; k < 6; k++) {
+      const yy = base - alto * rnd(.12, .7), sp = (base - yy) / alto * ancho * .38;
+      s += `<circle class="tree-light" cx="${cx + rnd(-sp, sp)}" cy="${yy}" r="2.6" fill="${LUCES[k % 5]}" style="animation-delay:${rnd(0, 1.8).toFixed(2)}s"/>`;
+    }
+    return s;
+  };
+  const cant = Math.max(6, Math.round(w / 90));
+  for (let i = 0; i < cant; i++) svg += pino(rnd(0, w), rnd(55, 95), true);
+  let alto = 0, mayor = null;
+  for (let i = 0; i < cant; i++) {
+    const cx = (i + rnd(.2, .8)) * w / cant, a = rnd(70, 140);
+    svg += pino(cx, a, false);
+    if (a > alto) { alto = a; mayor = cx; }
+  }
+  const sy = h - 22 - alto;
+  svg += `<polygon class="tree-star" points="${mayor},${sy - 11} ${mayor + 3.5},${sy - 3} ${mayor + 11},${sy - 3} ${mayor + 5},${sy + 2} ${mayor + 7},${sy + 10} ${mayor},${sy + 5} ${mayor - 7},${sy + 10} ${mayor - 5},${sy + 2} ${mayor - 11},${sy - 3} ${mayor - 3.5},${sy - 3}" fill="#ffd166" style="filter:drop-shadow(0 0 6px #ffd166)"/>`;
+  svg += `<path d="M0 ${h - 20} Q ${w * .25} ${h - 34} ${w * .5} ${h - 22} T ${w} ${h - 24} L ${w} ${h} L 0 ${h} Z" fill="rgba(232,242,255,.22)"/></svg>`;
+  t.innerHTML = svg;
+}
+construirNavidad();
+let tRes;
+addEventListener("resize", () => { clearTimeout(tRes); tRes = setTimeout(construirNavidad, 250); });
+
+
+/* Fallback obligatorio para Safari/navegadores sin HTMLDialogElement.closedBy */
+if (!("closedBy" in HTMLDialogElement.prototype)) {
+  modal.addEventListener("click", (e) => {
+    if (e.target !== modal) return;
+    const rect = modal.getBoundingClientRect();
+    const isContent = rect.top <= e.clientY && e.clientY <= rect.top + rect.height &&
+                      rect.left <= e.clientX && e.clientX <= rect.left + rect.width;
+    if (!isContent) modal.close();
+  });
+}
+
+/* --- Barra rápida solo en #vista-previa --- */
+if (preview) {
+  const bar = document.getElementById("preview-bar");
+  bar.classList.add("visible");
+  for (let d = 1; d <= 24; d++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.day = d;
+    btn.textContent = d;
+    btn.title = `Día ${d}: ${DIAS[d].label}`;
+    btn.addEventListener("click", () => {
+      const doorEl = document.getElementById("puerta-" + d);
+      if (doorEl) doorEl.classList.add("opened");
+      aplicarTema(d);
+      mostrar(d);
+    });
+    bar.appendChild(btn);
+  }
+}
+
+/* --- Escenas animadas, una distinta por día --- */
+(() => {
+  const canvas = document.getElementById("ambient");
+  const ctx = canvas.getContext("2d");
+  const motionBtn = document.getElementById("motion-toggle");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let paused = reduced, W = 0, H = 0, dpr = 1, day = 1, S = {}, simT = 0, last = null, rafId = null;
+  let flakes = [];
+  const TAU = Math.PI * 2;
+  const R = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const LUZ = ["#ff4d5e", "#3ddc84", "#ffd166", "#5ab0ff", "#ff9f1c"];
+  const EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  const movil = () => W < 760;
+  const esquina = () => movil() ? [W - 34, 176] : [W * .84, H * .17];
+
+  function size() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    flakes = [];
+    const nf = Math.round(Math.min(140, Math.max(45, W / 9)));
+    for (let i = 0; i < nf; i++) flakes.push({ x: R(0, W), y: R(0, H), r: R(.6, 2.4), s: R(.02, .06), o: R(0, TAU) });
+  }
+
+  /* utilidades de dibujo */
+  function emo(ch, x, y, s, rot = 0, a = 1) {
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(rot);
+    ctx.font = s + "px " + EMO; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(ch, 0, 0); ctx.restore();
+  }
+  function dot(x, y, r, c, a = 1) { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, Math.max(.1, r), 0, TAU); ctx.fill(); }
+  function glow(x, y, r, rgb, a) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(" + rgb + "," + a + ")"); g.addColorStop(1, "rgba(" + rgb + ",0)");
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  function estrellas(S, t, n) {
+    S.st ??= Array.from({ length: n }, () => ({ x: R(0, W), y: R(0, H * .75), r: R(.5, 1.8), o: R(0, TAU) }));
+    for (const s of S.st) dot(s.x, s.y, s.r, "#fff8e0", .25 + .75 * Math.abs(Math.sin(t / 900 + s.o)));
+  }
+  function fuegos(S, dt, cols, cada) {
+    S.rk ??= []; S.sp ??= []; S.nx ??= 0; S.ck = (S.ck || 0) + dt;
+    if (S.ck > S.nx) { S.rk.push({ x: R(.12, .88) * W, y: H * .92, ty: R(.08, .42) * H, v: R(.5, .75), c: pick(cols) }); S.nx = S.ck + R(cada * .6, cada * 1.4); }
+    ctx.globalCompositeOperation = "lighter";
+    for (const r of S.rk) {
+      r.y -= r.v * dt; dot(r.x, r.y, 2.2, r.c, .95); dot(r.x, r.y + 9, 1.4, r.c, .4); dot(r.x, r.y + 18, 1, r.c, .2);
+      if (r.y <= r.ty) { r.dead = 1; for (let i = 0; i < 64; i++) { const a = i / 64 * TAU, sp = R(.04, .17); S.sp.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 1, c: r.c }); } }
+    }
+    S.rk = S.rk.filter(r => !r.dead);
+    for (const p of S.sp) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .00009 * dt; p.vx *= .995; p.l -= dt / 1600; if (p.l > 0) dot(p.x, p.y, 2 * p.l + .5, p.c, p.l); }
+    S.sp = S.sp.filter(p => p.l > 0);
+    ctx.globalCompositeOperation = "source-over";
+  }
+  function olas(y0, amp, len, vel, t, col, a) {
+    ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W + 10; x += 10) ctx.lineTo(x, y0 + Math.sin(x / len + t * vel) * amp + Math.sin(x / (len * .43) - t * vel * 1.3) * amp * .35);
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  }
+  function subir(S, key, n, make, dt) {
+    S[key] ??= Array.from({ length: n }, () => { const p = make(); p.y = R(0, H); return p; });
+    for (let i = 0; i < S[key].length; i++) { const p = S[key][i]; p.y -= p.v * dt; if (p.y < -60) S[key][i] = make(); }
+    return S[key];
+  }
+  function corazon(x, y, s, c, a) {
+    ctx.globalAlpha = a; ctx.fillStyle = c; ctx.beginPath();
+    ctx.moveTo(x, y + s * .3);
+    ctx.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3);
+    ctx.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .75, x, y + s);
+    ctx.bezierCurveTo(x, y + s * .75, x + s * .5, y + s * .6, x + s * .5, y + s * .3);
+    ctx.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3); ctx.fill();
+  }
+
+  const SC = {
+    /* 1 · Cumple mes: fuegos artificiales dorados */
+    1(S, t, dt) { estrellas(S, t, 90); fuegos(S, dt, ["#ffd98a", "#ff6b81", "#fff3c4", "#ffb347", "#ff4d5e"], 800); },
+
+    /* 2 · Hecho para ti: lluvia de código rosado con corazones */
+    2(S, t, dt) {
+      S.c ??= Array.from({ length: Math.ceil(W / 22) }, (_, i) => ({ x: i * 22 + 11, y: R(-H, H), v: R(.05, .14) }));
+      const CH = "TEAMO♥01{}<>/;shiño♥()=>";
+      ctx.font = "15px ui-monospace, monospace"; ctx.textAlign = "center";
+      for (const c of S.c) {
+        c.y += c.v * dt; if (c.y > H + 300) { c.y = R(-200, 0); c.v = R(.05, .14); }
+        for (let k = 0; k < 14; k++) {
+          const y = c.y - k * 19; if (y < -20 || y > H + 20) continue;
+          ctx.globalAlpha = k === 0 ? .95 : Math.max(0, .5 - k * .035);
+          ctx.fillStyle = k === 0 ? "#ffffff" : "#f7b2d9";
+          ctx.fillText(CH[(Math.floor(t / 160) + k * 7 + c.x) % CH.length], c.x, y);
+        }
+      }
+      for (const p of subir(S, "h", 9, () => ({ x: R(0, W), y: H + 40, v: R(.02, .05), s: R(16, 30), o: R(0, TAU) }), dt))
+        emo("💖", p.x + Math.sin(t / 900 + p.o) * 18, p.y, p.s, Math.sin(t / 700 + p.o) * .2, .8);
+    },
+
+    /* 3 · Helado: raspados flotando entre manchas pastel */
+    3(S, t, dt) {
+      const B = [["124,232,214", .2, .3], ["247,178,217", .7, .25], ["160,200,255", .45, .7], ["255,230,170", .85, .75]];
+      B.forEach(([c, fx, fy], i) => glow(W * fx + Math.sin(t / 3000 + i) * W * .12, H * fy + Math.cos(t / 3700 + i) * H * .08, Math.max(W, H) * .32, c, .22));
+      for (const p of subir(S, "i", 16, () => ({ x: R(0, W), y: H + 50, v: R(.025, .06), s: R(24, 46), o: R(0, TAU), ch: pick(["🍧", "🍦", "🍨", "🍧"]) }), dt))
+        emo(p.ch, p.x + Math.sin(t / 1000 + p.o) * 25, p.y, p.s, Math.sin(t / 800 + p.o) * .35, .9);
+      for (const p of subir(S, "b", 30, () => ({ x: R(0, W), y: H + 20, v: R(.03, .08), r: R(3, 9), o: R(0, TAU) }), dt)) {
+        ctx.globalAlpha = .45; ctx.strokeStyle = "#c8fff4"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(p.x + Math.sin(t / 700 + p.o) * 10, p.y, p.r, 0, TAU); ctx.stroke();
+      }
+    },
+
+    /* 4 · Por fin viernes: luna llena y estrellas fugaces */
+    4(S, t, dt) {
+      estrellas(S, t, 150);
+      const [mx, my0] = esquina(), my = my0 + Math.sin(t / 5000) * 6, k = movil() ? .6 : 1;
+      glow(mx, my, (160 + Math.sin(t / 900) * 18) * k, "255,240,190", .35);
+      dot(mx, my, 38 * k, "#fdf3cf", 1); dot(mx - 12, my - 8, 7, "#e9dcae", .7); dot(mx + 10, my + 12, 9, "#e9dcae", .6); dot(mx + 14, my - 14, 4, "#e9dcae", .6);
+      S.f ??= []; S.n ??= 0; S.k = (S.k || 0) + dt;
+      if (S.k > S.n) { S.f.push({ x: R(.3, 1.1) * W, y: R(0, .45) * H, l: 1, v: R(.7, 1.1) }); S.n = S.k + R(700, 1800); }
+      for (const f of S.f) {
+        f.x -= f.v * dt; f.y += f.v * .45 * dt; f.l -= dt / 1300;
+        const g = ctx.createLinearGradient(f.x, f.y, f.x + 160, f.y - 72);
+        g.addColorStop(0, "rgba(255,255,255," + Math.max(0, f.l) + ")"); g.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x + 160, f.y - 72); ctx.stroke();
+        dot(f.x, f.y, 2.5, "#fff", Math.max(0, f.l));
+      }
+      S.f = S.f.filter(f => f.l > 0);
+    },
+
+    /* 5 · Mi Negrita: sol con rayos girando, palmeras y olas */
+    5(S, t, dt) {
+      const [sx, sy] = esquina(), ks = movil() ? .55 : 1;
+      glow(sx, sy, 220 * ks, "255,210,90", .45);
+      ctx.save(); ctx.translate(sx, sy); ctx.scale(ks, ks); ctx.rotate(t / 5000); ctx.fillStyle = "#ffd166"; ctx.globalAlpha = .55;
+      for (let i = 0; i < 14; i++) { ctx.rotate(TAU / 14); ctx.beginPath(); ctx.moveTo(-7, 52); ctx.lineTo(7, 52); ctx.lineTo(0, 96 + Math.sin(t / 300 + i) * 10); ctx.fill(); }
+      ctx.restore(); dot(sx, sy, 44 * ks, "#ffd166", 1);
+      olas(H * .7, 12, 90, .0012, t, "#0e6b78", .55);
+      olas(H * .76, 10, 70, -.0016, t, "#14899a", .6);
+      olas(H * .83, 8, 55, .002, t, "#5ce1e6", .45);
+      for (let i = 0; i < 18; i++) { const x = (i * 97 + t * .03) % W; dot(x, H * .74 + Math.sin(i) * 30, 1.6, "#fff", .4 + .6 * Math.abs(Math.sin(t / 300 + i))); }
+      emo("🌴", W * .1, H * .64, 110, Math.sin(t / 1400) * .07);
+      emo("🌴", W * .93, H * .67, 90, Math.sin(t / 1600 + 1) * .08);
+    },
+
+    /* 6 · Domingo: tacitas humeantes y desayuno flotando */
+    6(S, t, dt) {
+      glow(W * .5, H * .85, W * .7, "243,190,120", .22);
+      [.14, .5, .86].forEach((fx, j) => {
+        const cx = W * fx, cy = H * .8;
+        for (let k = 0; k < 3; k++) {
+          ctx.globalAlpha = .35; ctx.strokeStyle = "#fff4e0"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath();
+          for (let s = 0; s <= 1; s += .05) { const y = cy - 30 - s * 170; const x = cx + (k - 1) * 10 + Math.sin(s * 9 - t / 450 + k + j) * 14 * s; s ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+          ctx.stroke();
+        }
+        emo("☕", cx, cy, 52, Math.sin(t / 1200 + j) * .05);
+      });
+      S.d ??= Array.from({ length: 9 }, (_, i) => ({ x: R(0, W), y: R(H * .05, H * .55), v: R(.01, .03), ch: ["🍳", "🥐", "🫓", "🧀", "🍳", "🥚"][i % 6], o: R(0, TAU) }));
+      for (const p of S.d) { p.x += p.v * dt; if (p.x > W + 40) p.x = -40; emo(p.ch, p.x, p.y + Math.sin(t / 900 + p.o) * 12, 30, Math.sin(t / 700 + p.o) * .3, .85); }
+    },
+
+    /* 7 · Lunes: ciudad despertando, ventanas encendiéndose y la camionetica */
+    7(S, t, dt) {
+      glow(W * .5, H, H * .8, "255,160,80", .28 + Math.sin(t / 3000) * .06);
+      const base = H - 150;
+      if (!S.b) { S.b = []; let x = -10; while (x < W) { const w = R(40, 85), h = R(.12, .34) * H, win = []; for (let yy = base - h + 10; yy < base - 10; yy += 14) for (let xx = x + 7; xx < x + w - 10; xx += 12) win.push({ x: xx, y: yy, on: Math.random() < .4 }); S.b.push({ x, w, h, win }); x += w + R(2, 8); } }
+      for (const b of S.b) {
+        ctx.globalAlpha = .92; ctx.fillStyle = "#101a2c"; ctx.fillRect(b.x, base - b.h, b.w, b.h);
+        for (const w of b.win) { if (Math.random() < dt * .0003) w.on = !w.on; if (w.on) { ctx.globalAlpha = .9; ctx.fillStyle = "#ffd27a"; ctx.fillRect(w.x, w.y, 6, 8); } }
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = "#0b1220"; ctx.fillRect(0, base, W, 20);
+      const bx = W + 80 - (t * .07) % (W + 160);
+      emo("🚌", bx, base + 2, 36);
+      for (let i = 0; i < 6; i++) { const y = base + 10, x = (i * W / 6 + t * .2) % W; dot(x, y, 1.5, "#ffd27a", .6); }
+    },
+
+    /* 8 · Spotify: ecualizador al ritmo y notas */
+    8(S, t, dt) {
+      const n = Math.floor(W / 14);
+      for (let i = 0; i < n; i++) {
+        const h = (.15 + .85 * Math.abs(Math.sin(t / 260 * (1 + (i % 5) * .13) + i * .7) * Math.sin(t / 830 + i * .3))) * H * .36;
+        const g = ctx.createLinearGradient(0, H - h, 0, H); g.addColorStop(0, "#6ee7a8"); g.addColorStop(1, "#1db954");
+        ctx.globalAlpha = .75; ctx.fillStyle = g; ctx.fillRect(i * 14 + 2, H - h, 10, h);
+        ctx.globalAlpha = .25; ctx.fillRect(i * 14 + 2, 64, 10, h * .25);
+      }
+      for (const p of subir(S, "n", 22, () => ({ x: R(0, W), y: H, v: R(.04, .09), s: R(16, 30), ch: pick(["♪", "♫", "♬", "🎶"]), o: R(0, TAU) }), dt)) {
+        ctx.globalAlpha = .85; ctx.fillStyle = "#b8ffd6"; ctx.font = p.s + "px " + EMO; ctx.textAlign = "center";
+        ctx.fillText(p.ch, p.x + Math.sin(t / 500 + p.o) * 20, p.y);
+      }
+    },
+
+    /* 9 · La racha: llamas subiendo y contador de racha */
+    9(S, t, dt) {
+      S.p ??= [];
+      for (let i = 0; i < dt * .35; i++) S.p.push({ x: R(0, W), y: H + 10, v: R(.07, .2), l: 1, s: R(8, 20), o: R(0, TAU) });
+      ctx.globalCompositeOperation = "lighter";
+      for (const p of S.p) { p.y -= p.v * dt; p.x += Math.sin(t / 300 + p.o) * .5; p.l -= dt / 2600; if (p.l > 0) dot(p.x, p.y, p.s * p.l, p.l > .65 ? "#ffd36b" : p.l > .35 ? "#ff8c3a" : "#d9482b", p.l * .5); }
+      ctx.globalCompositeOperation = "source-over";
+      S.p = S.p.filter(p => p.l > 0).slice(-500);
+      S.c ??= []; S.cn ??= 1; S.k = (S.k || 0) + dt;
+      if (S.k > (S.nx || 0)) { S.c.push({ x: R(.1, .9) * W, y: H * .8, l: 1, n: S.cn++ }); S.nx = S.k + 1400; }
+      for (const c of S.c) { c.y -= .05 * dt; c.l -= dt / 4500; ctx.globalAlpha = Math.max(0, c.l); ctx.font = "600 22px Outfit, sans-serif"; ctx.fillStyle = "#ffe1c2"; ctx.textAlign = "center"; ctx.fillText("🔥 " + c.n, c.x, c.y); }
+      S.c = S.c.filter(c => c.l > 0);
+    },
+
+    /* 10 · Mi abogada: balanza dorada meciéndose y papeles volando */
+    10(S, t, dt) {
+      const cx = W * .5, cy = H * .14, k = Math.min(W, H) / 420, a = Math.sin(t / 1500) * .2;
+      glow(cx, cy + 60 * k, 220 * k, "244,192,122", .25);
+      ctx.save(); ctx.globalAlpha = .38; ctx.strokeStyle = "#f4c07a"; ctx.fillStyle = "#f4c07a"; ctx.lineWidth = 3 * k;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + 170 * k); ctx.stroke();
+      ctx.fillRect(cx - 40 * k, cy + 170 * k, 80 * k, 6 * k);
+      ctx.translate(cx, cy + 10 * k); ctx.rotate(a);
+      ctx.beginPath(); ctx.moveTo(-130 * k, 0); ctx.lineTo(130 * k, 0); ctx.stroke();
+      for (const s of [-1, 1]) {
+        ctx.save(); ctx.translate(s * 130 * k, 0); ctx.rotate(-a);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-30 * k, 70 * k); ctx.moveTo(0, 0); ctx.lineTo(30 * k, 70 * k); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 70 * k, 32 * k, 0, Math.PI); ctx.fill(); ctx.restore();
+      }
+      ctx.restore();
+      S.d ??= Array.from({ length: 12 }, () => ({ x: R(0, W), y: R(0, H), vx: R(.02, .05), vy: R(.01, .03), o: R(0, TAU), ch: pick(["📜", "📄", "🖋️", "💐"]) }));
+      for (const p of S.d) { p.x += p.vx * dt; p.y += p.vy * dt + Math.sin(t / 800 + p.o) * .3; if (p.x > W + 30) p.x = -30; if (p.y > H + 30) p.y = -30; emo(p.ch, p.x, p.y, 26, Math.sin(t / 600 + p.o) * .5, .8); }
+      for (const p of subir(S, "g", 40, () => ({ x: R(0, W), y: H, v: R(.02, .05), r: R(.8, 2) }), dt)) dot(p.x, p.y, p.r, "#ffd98a", .7);
+    },
+
+    /* 14 · Lunes de antojo: comida cayendo y rebotando */
+    14(S, t, dt) {
+      const piso = H - 30;
+      const nuevo = () => ({ x: R(20, W - 20), y: R(-300, -40), vx: R(-.05, .05), vy: 0, r: 0, vr: R(-.004, .004), ch: pick(["🍔", "🍕", "🌭", "🍟", "🥤", "🍔"]), l: 1 });
+      S.f ??= Array.from({ length: 14 }, nuevo);
+      S.f.forEach((p, i) => {
+        p.vy += .0011 * dt; p.y += p.vy * dt; p.x += p.vx * dt; p.r += p.vr * dt;
+        if (p.y > piso) { p.y = piso; p.vy *= -.55; p.vr *= .6; if (Math.abs(p.vy) < .08) p.l -= dt / 900; }
+        if (p.l <= 0) S.f[i] = nuevo();
+        emo(p.ch, p.x, p.y, 38, p.r, Math.max(0, Math.min(1, p.l)));
+      });
+      glow(W * .5, H * .3, W * .6, "255,173,105", .15);
+    },
+
+    /* 12 · Cine: haces del proyector barriendo y cotufas saltando */
+    12(S, t, dt) {
+      ctx.globalCompositeOperation = "lighter";
+      for (const [ox, ph] of [[.12, 0], [.88, 2]]) {
+        const x0 = W * ox, ang = Math.PI / 2 + Math.sin(t / 2200 + ph) * .5, len = H * 1.1, sp = .22;
+        const g = ctx.createRadialGradient(x0, 0, 0, x0, 0, len); g.addColorStop(0, "rgba(200,220,255,.28)"); g.addColorStop(1, "rgba(200,220,255,0)");
+        ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0, 0);
+        ctx.lineTo(x0 + Math.cos(ang - sp) * len, Math.sin(ang - sp) * len); ctx.lineTo(x0 + Math.cos(ang + sp) * len, Math.sin(ang + sp) * len); ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+      S.d ??= Array.from({ length: 60 }, () => ({ x: R(0, W), y: R(0, H), o: R(0, TAU) }));
+      for (const p of S.d) dot(p.x + Math.sin(t / 2000 + p.o) * 20, p.y + Math.cos(t / 2600 + p.o) * 20, 1.2, "#fff", .3 + .4 * Math.abs(Math.sin(t / 700 + p.o)));
+      const nuevo = () => ({ x: R(.05, .95) * W, y: H - 40, vx: R(-.08, .08), vy: -R(.55, .9), r: 0, l: 1 });
+      S.p ??= Array.from({ length: 16 }, () => { const p = nuevo(); p.y = H + R(0, 600); return p; });
+      S.p.forEach((p, i) => { p.vy += .0012 * dt; p.y += p.vy * dt; p.x += p.vx * dt; p.r += .006 * dt; if (p.y > H + 50 && p.vy > 0) S.p[i] = nuevo(); emo("🍿", p.x, p.y, 26, p.r); });
+      if (Math.random() < .04) { ctx.globalAlpha = .03; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); }
+    },
+
+    /* 13 · Mimidita: luna dormida, nubes y zzz */
+    13(S, t, dt) {
+      estrellas(S, t, 80);
+      const [mx, my] = esquina(), km = movil() ? .65 : 1;
+      glow(mx, my, 150 * km, "220,205,255", .3);
+      dot(mx, my, 40 * km, "#f1e8ff", 1);
+      ctx.globalCompositeOperation = "destination-out"; dot(mx + 18 * km, my - 10 * km, 36 * km, "#000", 1); ctx.globalCompositeOperation = "source-over";
+      S.n ??= Array.from({ length: 6 }, (_, i) => ({ x: R(0, W), y: R(.05, .55) * H, v: R(.006, .016), s: R(.7, 1.4) }));
+      for (const c of S.n) {
+        c.x += c.v * dt; if (c.x > W + 120) c.x = -120;
+        for (const [dx, dy, r] of [[0, 0, 26], [24, -12, 30], [52, 0, 24], [26, 8, 26]]) dot(c.x + dx * c.s, c.y + dy * c.s, r * c.s, "#cbb6ff", .16);
+      }
+      for (const p of subir(S, "z", 14, () => ({ x: R(.05, .5) * W, y: H * .9, v: R(.025, .05), o: R(0, TAU) }), dt)) {
+        const k = 1 - p.y / H; ctx.globalAlpha = Math.min(.9, k * 1.4); ctx.fillStyle = "#e6dcff"; ctx.font = "italic 600 " + (14 + k * 30) + "px Young Serif, serif";
+        ctx.fillText(p.o > 3 ? "Z" : "z", p.x + Math.sin(t / 700 + p.o) * 25 + k * 80, p.y);
+      }
+    },
+
+    /* 11 · Mi grado: birretes al aire y confeti */
+    11(S, t, dt) {
+      const nuevo = () => ({ x: R(.1, .9) * W, y: H + 40, vx: R(-.12, .12), vy: -R(.75, 1.05), r: 0, vr: R(-.01, .01), w: R(0, 1500) });
+      S.c ??= Array.from({ length: 9 }, nuevo);
+      S.c.forEach((p, i) => { if (p.w > 0) { p.w -= dt; return; } p.vy += .0011 * dt; p.y += p.vy * dt; p.x += p.vx * dt; p.r += p.vr * dt; if (p.y > H + 60 && p.vy > 0) S.c[i] = nuevo(); emo("🎓", p.x, p.y, 44, p.r); });
+      S.f ??= Array.from({ length: 90 }, () => ({ x: R(0, W), y: R(-H, H), v: R(.04, .1), o: R(0, TAU), c: pick(LUZ.concat(["#ffffff"])) }));
+      for (const p of S.f) {
+        p.y += p.v * dt; if (p.y > H + 10) { p.y = -10; p.x = R(0, W); }
+        ctx.save(); ctx.globalAlpha = .85; ctx.translate(p.x + Math.sin(t / 600 + p.o) * 15, p.y); ctx.rotate(t / 500 + p.o);
+        ctx.fillStyle = p.c; ctx.fillRect(-4 * Math.abs(Math.cos(t / 250 + p.o)), -2.5, 8 * Math.abs(Math.cos(t / 250 + p.o)), 5); ctx.restore();
+      }
+    },
+
+    /* 15 · Las 9: reloj gigante con corazones orbitando */
+    15(S, t, dt) {
+      const cx = movil() ? 40 : W * .18, cy = movil() ? 176 : H * .45, r = movil() ? 32 : Math.min(W * .14, H * .3);
+      ctx.globalAlpha = .28; ctx.strokeStyle = "#ffe6f0"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r * .9, cy + Math.sin(a) * r * .9); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.stroke(); }
+      const nx = cx - r * .78, beat = (1 + Math.sin(t / 220) * .12) * r / 120;
+      glow(nx, cy, 70 * r / 120, "255,120,170", .5); corazon(nx, cy - 18 * beat, 36 * beat, "#ff6b9a", .9);
+      const hand = (ang, len, w, c, a) => { ctx.globalAlpha = a; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang - Math.PI / 2) * len, cy + Math.sin(ang - Math.PI / 2) * len); ctx.stroke(); };
+      hand(t / 90000 * TAU, r * .5, 6, "#ffe6f0", .45);
+      hand(t / 7500 * TAU, r * .78, 4, "#ffe6f0", .5);
+      hand(Math.floor(t / 1000) / 60 * TAU, r * .85, 1.5, "#ff6b9a", .7);
+      dot(cx, cy, 6, "#ff6b9a", .8);
+      for (let i = 0; i < 12; i++) { const a = t / 9000 + i / 12 * TAU; emo("💕", W / 2 + Math.cos(a) * W * .47, H * .5 + Math.sin(a) * H * .45, 24, 0, .85); }
+    },
+
+    /* 16 · Nuestro espacio: casita con chimenea y faroles subiendo */
+    16(S, t, dt) {
+      estrellas(S, t, 100);
+      const casa = (x, y, s) => {
+        ctx.globalAlpha = .95; ctx.fillStyle = "#2b1d14"; ctx.fillRect(x - 55 * s, y - 70 * s, 110 * s, 70 * s);
+        ctx.fillStyle = "#4a2618"; ctx.beginPath(); ctx.moveTo(x - 70 * s, y - 68 * s); ctx.lineTo(x, y - 125 * s); ctx.lineTo(x + 70 * s, y - 68 * s); ctx.fill();
+        ctx.fillStyle = "#eef5ff"; ctx.beginPath(); ctx.moveTo(x - 72 * s, y - 66 * s); ctx.lineTo(x, y - 127 * s); ctx.lineTo(x + 72 * s, y - 66 * s); ctx.lineTo(x + 60 * s, y - 72 * s); ctx.lineTo(x, y - 116 * s); ctx.lineTo(x - 60 * s, y - 72 * s); ctx.fill();
+        ctx.fillStyle = "#2b1d14"; ctx.fillRect(x + 28 * s, y - 120 * s, 16 * s, 34 * s);
+        const fl = .75 + Math.sin(t / 180 + x) * .12 + Math.random() * .08;
+        glow(x, y - 40 * s, 90 * s, "255,200,100", .35 * fl);
+        ctx.globalAlpha = fl; ctx.fillStyle = "#ffc864";
+        ctx.fillRect(x - 42 * s, y - 52 * s, 24 * s, 22 * s); ctx.fillRect(x + 18 * s, y - 52 * s, 24 * s, 22 * s);
+        ctx.fillStyle = "#6b3a1f"; ctx.globalAlpha = 1; ctx.fillRect(x - 10 * s, y - 36 * s, 20 * s, 36 * s);
+        return [x + 36 * s, y - 122 * s];
+      };
+      const ch = casa(W * .78, H - 150, Math.min(1.2, W / 500));
+      S.h ??= [];
+      if (Math.random() < dt * .006) S.h.push({ x: ch[0], y: ch[1], r: 6, l: 1 });
+      for (const p of S.h) { p.y -= .03 * dt; p.x += .012 * dt + Math.sin(p.y / 20) * .3; p.r += .012 * dt; p.l -= dt / 3500; dot(p.x, p.y, p.r, "#dfe6f0", Math.max(0, p.l * .35)); }
+      S.h = S.h.filter(p => p.l > 0);
+      for (const p of subir(S, "f", 12, () => ({ x: R(0, W), y: H + 30, v: R(.02, .045), o: R(0, TAU) }), dt)) {
+        const x = p.x + Math.sin(t / 1300 + p.o) * 20;
+        glow(x, p.y, 34, "255,190,90", .5); ctx.globalAlpha = .9; ctx.fillStyle = "#ffcf70"; ctx.fillRect(x - 6, p.y - 8, 12, 16);
+      }
+    },
+
+    /* 17 · Nuestro idioma: burbujas de chat con nuestras palabras */
+    17(S, t, dt) {
+      const W8 = ["ño", "shi señor", "ti amuuuu", "bueños diasss", "mimidita", "te amoooo", "recuerda la racha", "mi sol", "bueñas ñochesss", "nené", "me amas chiquito?", "shiii"];
+      for (const p of subir(S, "b", 11, () => ({ x: R(.1, .9) * W, y: H + 40, v: R(.03, .06), w: pick(W8), o: R(0, TAU), me: Math.random() < .5 }), dt)) {
+        const x = p.x + Math.sin(t / 1100 + p.o) * 14, s = .9 + Math.sin(t / 400 + p.o) * .04;
+        ctx.save(); ctx.translate(x, p.y); ctx.scale(s, s); ctx.font = "600 15px Outfit, sans-serif";
+        const w = ctx.measureText(p.w).width + 26, a = Math.min(.92, (p.y / H) * 1.6);
+        ctx.globalAlpha = a; ctx.fillStyle = p.me ? "#dcf8c6" : "#ffffff";
+        ctx.beginPath(); ctx.roundRect(-w / 2, -17, w, 34, 14); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(p.me ? w / 2 - 10 : -w / 2 + 10, 14); ctx.lineTo(p.me ? w / 2 + 2 : -w / 2 - 2, 22); ctx.lineTo(p.me ? w / 2 - 22 : -w / 2 + 22, 14); ctx.fill();
+        ctx.fillStyle = "#4a1f3d"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(p.w, 0, 0); ctx.restore();
+      }
+      for (const p of subir(S, "c", 16, () => ({ x: R(0, W), y: H, v: R(.03, .07), s: R(10, 20), o: R(0, TAU) }), dt)) corazon(p.x + Math.sin(t / 800 + p.o) * 12, p.y, p.s, "#f694c1", .55);
+    },
+
+    /* 18 · Galipán: montañas del Ávila, neblina y teleférico */
+    18(S, t, dt) {
+      const sierra = (base, amp, f, sh, col, a) => {
+        ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H);
+        for (let x = 0; x <= W + 8; x += 8) ctx.lineTo(x, base - Math.abs(Math.sin((x + sh) / f)) * amp - Math.sin((x + sh) / (f * .37)) * amp * .25);
+        ctx.lineTo(W, H); ctx.fill();
+      };
+      const mv = movil() ? .55 : 1;
+      sierra(H * .5 * mv, H * .22, 260, t * .004, "#2f6b52", .45);
+      const ux = (Math.sin(t / 7000) + 1) / 2, x0 = -20, y0 = H * .72 * mv, x1 = W + 20, y1 = H * .2 * mv;
+      ctx.globalAlpha = .7; ctx.strokeStyle = "#d9e2dc"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      const cx = x0 + (x1 - x0) * ux, cy = y0 + (y1 - y0) * ux;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + 14); ctx.stroke();
+      ctx.globalAlpha = .95; ctx.fillStyle = "#d62839"; ctx.beginPath(); ctx.roundRect(cx - 13, cy + 14, 26, 20, 4); ctx.fill();
+      ctx.fillStyle = "#ffe7a8"; ctx.fillRect(cx - 9, cy + 18, 7, 7); ctx.fillRect(cx + 2, cy + 18, 7, 7);
+      sierra(H * .66 * mv, H * .2, 190, t * .008, "#1c4d3a", .7);
+      sierra(H * .8 * (movil() ? .7 : 1), H * .14, 140, t * .014, "#0f3325", .9);
+      S.n ??= Array.from({ length: 6 }, () => ({ x: R(0, W), y: R(.3, .8) * H, v: R(.008, .02), w: R(200, 380) }));
+      for (const n of S.n) { n.x += n.v * dt; if (n.x - n.w > W) n.x = -n.w; ctx.save(); ctx.globalAlpha = .1; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.ellipse(n.x, n.y, n.w, 30, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+    },
+
+    /* 19 · La más navideña: arbolito gigante con luces en cadena */
+    19(S, t, dt) {
+      const cx = W / 2, top = H * .1, bot = H * .95, hh = bot - top, half = Math.min(W * .45, hh * .38);
+      for (let k = 0; k < 4; k++) {
+        const y0 = top + k * hh * .2, y1 = y0 + hh * .4, hw = half * (.45 + k * .2);
+        ctx.globalAlpha = .32; ctx.fillStyle = "#1f7a4a"; ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx - hw, y1); ctx.lineTo(cx + hw, y1); ctx.fill();
+      }
+      const N = 70, step = Math.floor(t / 180);
+      for (let i = 0; i < N; i++) {
+        const s = i / N, y = top + 20 + s * hh * .78, hw = half * (.12 + s * .85);
+        const x = cx + Math.sin(s * Math.PI * 9) * hw * .9, c = LUZ[(i + step) % 5], on = (i + step) % 7 !== 0;
+        if (on) { glow(x, y, 14, c === "#ff4d5e" ? "255,77,94" : c === "#3ddc84" ? "61,220,132" : c === "#ffd166" ? "255,209,102" : c === "#5ab0ff" ? "90,176,255" : "255,159,28", .6); dot(x, y, 3.2, c, 1); }
+      }
+      ctx.save(); ctx.translate(cx, top); ctx.rotate(t / 3000); glow(0, 0, 70, "255,209,102", .6);
+      ctx.fillStyle = "#ffd166"; ctx.globalAlpha = 1; ctx.beginPath();
+      for (let i = 0; i < 10; i++) { const r = i % 2 ? 9 : 22, a = i / 10 * TAU - Math.PI / 2; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      ctx.fill(); ctx.restore();
+      for (const p of subir(S, "r", 8, () => ({ x: R(0, W), y: H + 30, v: -R(.03, .06), o: R(0, TAU), ch: pick(["🎁", "🫔", "🔔", "🍬"]) }), 0)) { p.y += .045 * dt; if (p.y > H + 40) { p.y = -40; p.x = R(0, W); } emo(p.ch, p.x + Math.sin(t / 900 + p.o) * 20, p.y, 28, Math.sin(t / 600 + p.o) * .3, .85); }
+    },
+
+    /* 20 · Abrigaditos: ventisca con ráfagas y escarcha */
+    20(S, t, dt) {
+      const viento = .05 + Math.sin(t / 2200) * .09 + Math.sin(t / 700) * .02;
+      S.f ??= Array.from({ length: 160 }, () => ({ x: R(0, W), y: R(0, H), v: R(.04, .12), r: R(1, 3.5), o: R(0, TAU), g: Math.random() < .12 }));
+      for (const p of S.f) {
+        p.x += (viento * (1 + p.r / 3)) * dt; p.y += p.v * dt;
+        if (p.y > H + 10) { p.y = -10; p.x = R(-W * .3, W); } if (p.x > W + 20) p.x = -20; if (p.x < -20) p.x = W + 20;
+        if (p.g) emo("❄", p.x, p.y, p.r * 6 + 8, t / 900 + p.o, .8); else dot(p.x, p.y, p.r, "#ffffff", .8);
+      }
+      for (const [fx, fy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) glow(W * fx, H * fy, Math.max(W, H) * .45, "220,240,255", .18 + Math.sin(t / 1500 + fx * 2 + fy) * .05);
+      S.n ??= Array.from({ length: 4 }, () => ({ x: R(0, W), y: R(.2, .9) * H }));
+      for (const n of S.n) { n.x += viento * 3 * dt; if (n.x > W + 400) n.x = -400; ctx.save(); ctx.globalAlpha = .07; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(n.x, n.y, 380, 40, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+      glow(W * .5, H * .5, 160, "255,190,110", .12 + Math.sin(t / 400) * .03);
+    },
+
+    /* 21 · Cinco cosas: sol con rayos y cinco corazones orbitando */
+    21(S, t, dt) {
+      const [cx, cy] = esquina(), k2 = movil() ? .5 : 1;
+      glow(cx, cy, 260 * k2, "255,209,102", .4);
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(k2, k2); ctx.translate(-cx, -cy);
+      for (const [dir, n, l, c] of [[1, 16, 120, "#ffd166"], [-1, 10, 90, "#ff9fb2"]]) {
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(dir * t / 6000); ctx.globalAlpha = .45; ctx.fillStyle = c;
+        for (let i = 0; i < n; i++) { ctx.rotate(TAU / n); ctx.beginPath(); ctx.moveTo(-6, 50); ctx.lineTo(6, 50); ctx.lineTo(0, l + Math.sin(t / 400 + i) * 12); ctx.fill(); }
+        ctx.restore();
+      }
+      dot(cx, cy, 46, "#ffd166", 1); ctx.restore();
+      for (let i = 0; i < 5; i++) {
+        const a = t / 6000 + i / 5 * TAU, x = W / 2 + Math.cos(a) * W * .45, y = H * .5 + Math.sin(a) * H * .44, s = 34 + Math.sin(t / 300 + i) * 5;
+        glow(x, y + s / 2, s * 1.6, "255,107,154", .35); corazon(x, y, s, "#ff6b9a", .9);
+        ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.font = "600 14px Outfit, sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(i + 1), x, y + s * .5);
+      }
+    },
+
+    /* 22 · Margarita: atardecer, velero y gaviotas */
+    22(S, t, dt) {
+      const hz = movil() ? H * .27 : H * .62, sy = hz - 30 + Math.sin(t / 9000) * H * .07, sxx = movil() ? W * .84 : W * .82;
+      const sky = ctx.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, "rgba(255,120,80,0)"); sky.addColorStop(1, "rgba(255,140,80,.35)");
+      ctx.globalAlpha = 1; ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hz);
+      glow(sxx, sy, 240, "255,170,90", .55); dot(sxx, sy, movil() ? 30 : 52, "#ffb36b", 1);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, hz, W, H); ctx.restore();
+      ctx.globalAlpha = .85; ctx.fillStyle = "#0b3b56"; ctx.fillRect(0, hz, W, H - hz);
+      for (let i = 0; i < 14; i++) { const y = hz + 8 + i * 9, w = 120 - i * 6 + Math.sin(t / 300 + i) * 18; ctx.globalAlpha = .5 - i * .03; ctx.fillStyle = "#ffb36b"; ctx.fillRect(sxx - w / 2 + Math.sin(t / 500 + i) * 6, y, w, 3); }
+      olas(hz + 30, 6, 60, .0018, t, "#0e5a7d", .5);
+      const bx = (t * .025) % (W + 120) - 60; emo("⛵", bx, hz - 8 + Math.sin(t / 600) * 4, 40, Math.sin(t / 800) * .06);
+      S.g ??= Array.from({ length: 6 }, () => ({ x: R(0, W), y: R(.1, .4) * H, v: R(.03, .06), o: R(0, TAU), s: R(.7, 1.3) }));
+      for (const g of S.g) {
+        g.x += g.v * dt; if (g.x > W + 30) g.x = -30;
+        const w = Math.sin(t / 180 + g.o) * 6 * g.s; ctx.globalAlpha = .8; ctx.strokeStyle = "#20140f"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(g.x - 12 * g.s, g.y - w); ctx.quadraticCurveTo(g.x - 5 * g.s, g.y - 4, g.x, g.y); ctx.quadraticCurveTo(g.x + 5 * g.s, g.y - 4, g.x + 12 * g.s, g.y - w); ctx.stroke();
+      }
+    },
+
+    /* 23 · Víspera: aurora ondulando y un muñeco de nieve */
+    23(S, t, dt) {
+      estrellas(S, t, 130);
+      ctx.globalCompositeOperation = "lighter";
+      [["120,255,200", 0], ["150,130,255", 1], ["90,200,255", 2]].forEach(([c, L]) => {
+        for (let x = 0; x <= W; x += 6) {
+          const y = H * (.12 + L * .08) + Math.sin(x * .006 + t / 1700 * (1 + L * .3)) * 45 + Math.sin(x * .013 - t / 2500) * 22;
+          const h = 130 + Math.sin(x * .01 + t / 900 + L) * 60;
+          const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "rgba(" + c + ",0)"); g.addColorStop(.3, "rgba(" + c + ",.22)"); g.addColorStop(1, "rgba(" + c + ",0)");
+          ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(x, y, 6, h);
+        }
+      });
+      ctx.globalCompositeOperation = "source-over";
+      emo("⛄", W * .14, H - 200 + Math.sin(t / 700) * 3, 70, Math.sin(t / 900) * .05);
+    },
+
+    /* 24 · Nochebuena: estrella de Belén, fuegos y regalos */
+    24(S, t, dt) {
+      estrellas(S, t, 120);
+      const cx = W / 2, cy = H * .11;
+      ctx.save(); ctx.translate(cx, cy); ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 8; i++) {
+        const a = i / 8 * TAU + t / 7000, l = (i % 2 ? 90 : 220) + Math.sin(t / 500 + i) * 25;
+        const g = ctx.createLinearGradient(0, 0, Math.cos(a) * l, Math.sin(a) * l); g.addColorStop(0, "rgba(255,236,170,.7)"); g.addColorStop(1, "rgba(255,236,170,0)");
+        ctx.strokeStyle = g; ctx.lineWidth = i % 2 ? 2 : 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * l, Math.sin(a) * l); ctx.stroke();
+      }
+      ctx.restore(); ctx.globalCompositeOperation = "source-over";
+      glow(cx, cy, 120 + Math.sin(t / 400) * 15, "255,236,170", .7); dot(cx, cy, 8, "#fff", 1);
+      fuegos(S, dt, ["#ffd98a", "#ff4d5e", "#3ddc84", "#ffffff"], 1100);
+      S.r ??= Array.from({ length: 10 }, () => ({ x: R(0, W), y: R(-H, H), v: R(.03, .06), o: R(0, TAU), ch: pick(["🎁", "🎁", "🎄", "⭐", "❤️"]) }));
+      for (const p of S.r) { p.y += p.v * dt; if (p.y > H + 40) { p.y = -40; p.x = R(0, W); } emo(p.ch, p.x + Math.sin(t / 900 + p.o) * 25, p.y, 30, Math.sin(t / 600 + p.o) * .35, .9); }
+    }
+  };
+
+  function nieve(dt) {
+    const v = day === 22 || day === 5 ? 0 : 1;
+    if (!v) return;
+    ctx.fillStyle = "#ffffff";
+    for (const f of flakes) {
+      f.y += f.s * dt; f.x += Math.sin(simT / 1500 + f.o) * .3 + .004 * dt;
+      if (f.y > H + 5) { f.y = -5; f.x = R(0, W); } if (f.x > W + 5) f.x = -5;
+      ctx.globalAlpha = .35 + .4 * f.r / 2.4; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill();
+    }
+  }
+
+  function render(dt) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    try { (SC[day] || SC[1])(S, simT, dt); } catch (e) { console.error(e); }
+    ctx.globalCompositeOperation = "source-over";
+    nieve(dt);
+    ctx.globalAlpha = 1;
+  }
+  function warm() { for (let i = 0; i < 90; i++) { simT += 16; render(16); } }
+
+  function loop(now) {
+    const dt = last == null ? 16 : Math.min(50, now - last);
+    last = now; simT += dt; render(dt);
+    if (!paused) rafId = requestAnimationFrame(loop);
+  }
+
+  window.__setAmbient = (d) => { day = d; S = {}; warm(); if (paused) render(0); };
+
+  size();
+  addEventListener("resize", () => { size(); S = {}; warm(); if (paused) render(0); });
+
+  function syncBtn() { motionBtn.textContent = paused ? "Activar ambiente" : "Pausar ambiente"; }
+  motionBtn.addEventListener("click", () => {
+    paused = !paused;
+    document.body.classList.toggle("paused", paused);
+    syncBtn();
+    if (paused) { if (rafId) cancelAnimationFrame(rafId); render(0); }
+    else { last = null; rafId = requestAnimationFrame(loop); }
+  });
+  document.body.classList.toggle("paused", paused);
+  syncBtn();
+  if (!paused) rafId = requestAnimationFrame(loop);
 })();
+
+// Aplicar el tema inicial correspondiente al día de hoy (1..24)
+aplicarTema(temaActual, true);
 </script>
 </body>
 </html>
